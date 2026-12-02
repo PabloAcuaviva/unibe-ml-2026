@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning · Tutorial 11</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23fff'/><g transform='rotate(-30 32 32)'><ellipse cx='32' cy='32' rx='27' ry='12' fill='%231d6fa5' fill-opacity='.16' stroke='%231d6fa5' stroke-width='3'/><path d='M5 32H59' stroke='%231d6fa5' stroke-width='5' stroke-linecap='round'/><path d='M32 20V44' stroke='%23d6002b' stroke-width='5' stroke-linecap='round'/></g></svg>">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  :root { --ink: #1f1f1f; --muted: #666; --red: #d6002b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body {
+    color: var(--ink);
+    font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif;
+    font-size: clamp(16px, min(1.55vw, 2.6vh), 32px);
+    line-height: 1.4;
+  }
+  main { height: 100%; padding: 5vh 4vw; }
+
+  /* One slide per problem */
+  .slide { display: none; height: 100%; font-size: calc(var(--fit, 1) * 1em); }
+  .slide.current.split { display: grid; grid-template-columns: minmax(min-content, 40fr) minmax(0, 60fr); gap: 4vw; }
+  .slide.current.split > :last-child { min-width: 0; }
+  .slide svg[id^=fig] { width: calc(100% * var(--fit, 1)); margin-left: auto; margin-right: auto; } /* the figures shrink with the text */
+  .slide.current.title { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; padding: 0 2vw; }
+  .title .rule { width: 2.6em; height: 4px; background: var(--red); margin-bottom: 1.4em; }
+  .title h1 { font-size: 2em; line-height: 1.25; margin: 0.4em 0 0.7em; }
+  .title .sub { color: var(--muted); }
+
+  .where { color: var(--muted); font-size: 0.7em; }
+  h1 { font-size: 1.25em; margin: 0.15em 0 0.5em; }
+  .setup { margin-bottom: 1.2em; }
+  [data-slide="5"] .setup { margin-bottom: 0.5em; }
+  .slide #fig5 { width: calc(92% * var(--fit, 1)); }
+  .katex .why { color: #1f7a5c; } /* [what we use] over an = sign */
+  .setup .ex { margin: 0.15em 0 0.6em; }
+  .side[data-parts] { display: none; }
+  .side[data-parts].current { display: block; } /* left-column block for the parts it lists */
+  .setup .cases { display: grid; grid-template-columns: max-content 1fr; column-gap: 0.5em; row-gap: 0.15em; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; }
+  svg .mi { font-family: KaTeX_Math; font-style: italic; }
+  svg .fade { animation: fade 0.45s ease both; }
+
+  .part { display: none; }
+  .part.current { display: block; }
+  .q { margin-bottom: 0.8em; }
+  .qi { display: block; margin-top: 0.45em; } /* one task per line: (i), (ii), … */
+  .hint { display: block; margin-top: 0.35em; color: var(--muted); } /* the hint on its own line, under the task */
+  .item { display: none; margin-bottom: 0.4em; }
+  .item.shown { display: block; animation: fade 0.35s ease both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .katex { font-size: 1.1em; }
+  .katex-display { margin: 0.18em 0; }
+  .nw { white-space: nowrap; }
+  .katex .enclosing { border-radius: 0.2em; transition: background-color 0.3s, box-shadow 0.3s; }
+  .katex .enclosing.hl { background: #e4e4e4; box-shadow: 0 0 0 0.14em #e4e4e4; }
+  .katex .enclosing.off { visibility: hidden; }
+  .katex .enclosing.anim { animation: fade 0.35s ease both; }
+  /* hold ⌘ (Ctrl): the phrases that expand get a grey box and a +; ⌘-click opens the full working in a card */
+  .more { position: relative; z-index: 1; border-radius: 0.2em; transition: background-color 0.2s, box-shadow 0.2s; }
+  html.cmd .more, .more.open { background: #e6e6e6; box-shadow: 0 0 0 0.16em #e6e6e6; cursor: pointer; }
+  html.cmd .more::after { content: '+'; position: absolute; top: -1.05em; right: -1.1em; width: 1.3em; height: 1.3em; border-radius: 50%;
+    background: #555; color: #fff; font: 600 0.72em/1.3em system-ui, sans-serif; text-align: center; }
+  #more-card { position: fixed; z-index: 40; display: none; width: max-content; max-width: calc(100vw - 24px); background: #fff;
+    border: 1px solid #d6d6d6; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14); padding: 0.45em 1.1em 0.55em; line-height: 1.4; }
+  #more-card.on { display: block; animation: fade 0.2s ease both; }
+  #more-card .katex-display { margin: 0.3em 0; }
+  .recall { background: #f4f4f4; border-radius: 8px; padding: 0.1em 0.8em 0.35em; margin: 0.3em 0 0.5em; }
+
+  .progress { position: fixed; left: 0; bottom: 0; height: 3px; width: 100%; background: #e5e5e5; }
+  .progress div { height: 100%; width: 0; background: var(--red); transition: width 0.25s; }
+  .nav { position: fixed; bottom: 8px; right: 12px; display: flex; gap: 6px; opacity: 0.3; }
+  .nav:hover { opacity: 1; }
+  .nav button { font: inherit; font-size: 0.7em; padding: 0.1em 0.7em; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+  .nav #fs { display: grid; place-items: center; padding: 0 0.55em; }
+  .nav #fs svg { width: 0.95em; height: 0.95em; }
+
+  /* Contents panel: hover the top-left corner */
+  #toc { position: fixed; top: 0; left: 0; z-index: 5; }
+  #toc-btn { display: block; color: #999; background: none; border: none; padding: 10px 12px; cursor: pointer; opacity: 0.35; }
+  #toc-btn svg { width: 18px; height: 14px; }
+  #toc.open #toc-btn, #toc-btn:hover { opacity: 1; }
+  #toc-panel {
+    display: none; background: #fff; font-size: 0.8em; padding: 0.2em 1.6em 1em 1em;
+    border: 1px solid #ddd; border-width: 0 1px 1px 0; box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  #toc.open #toc-panel { display: grid; grid-template-columns: auto auto; gap: 0.4em 2em; align-items: baseline; }
+  #toc-panel a { color: var(--ink); text-decoration: none; cursor: pointer; }
+  #toc-panel a:hover { text-decoration: underline; }
+  #toc-panel .parts a { margin-right: 0.8em; }
+  #toc-panel a.here { font-weight: bold; }
+
+  @media (max-width: 900px) {
+    body { font-size: 17px; }
+    main { height: auto; padding: 16px 16px 48px; }
+    .slide.current.split { display: block; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+    svg { margin-bottom: 1em; }
+  }
+  /* presenter tools: ⌘/Ctrl-click ring, drag box, J/K colour, D pen, L laser, C clear, ? keys, panel on the right edge */
+  #marks { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; pointer-events: none; }
+  #marks svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+  #marks path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .mark-box { position: absolute; border: 3px solid var(--mc); border-radius: 6px; background: color-mix(in srgb, var(--mc) 16%, transparent); mix-blend-mode: multiply; pointer-events: auto; cursor: pointer; }
+  .mark-spot { position: absolute; width: 76px; height: 76px; margin: -38px 0 0 -38px; border: 4px solid var(--mc); border-radius: 50%; animation: spot 2.6s ease forwards; }
+  @keyframes spot { 0% { opacity: 0; transform: scale(1.8); } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+  #laser { position: fixed; left: -40px; top: -40px; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #d6002b; box-shadow: 0 0 10px 3px rgba(214, 0, 43, 0.5); pointer-events: none; z-index: 60; display: none; }
+  html.laser #laser { display: block; }
+  html.laser, html.laser * { cursor: none !important; }
+  html.pen, html.pen * { cursor: crosshair !important; }
+  html.marking, html.marking * { user-select: none !important; }
+  #tools-help { position: fixed; left: 16px; bottom: 20px; z-index: 60; display: none; background: #fff; border: 1px solid #d6d6d6; border-radius: 8px;
+    padding: 10px 16px; font-size: 15px; line-height: 1.7; color: #1f1f1f; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+  #tools-help.on { display: block; }
+  #mark-now { position: fixed; left: -40px; top: -40px; width: 18px; height: 18px; margin: 14px 0 0 14px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); pointer-events: none; z-index: 61; opacity: 0; transition: opacity 0.25s; }
+  #mark-now.on { opacity: 1; transition: none; }
+  #tools-edge { position: fixed; right: 0; top: 25vh; width: 14px; height: 50vh; z-index: 55; }
+  #tools-panel { position: fixed; right: 12px; top: 50%; z-index: 56; display: flex; flex-direction: column; align-items: center; gap: 9px;
+    padding: 12px 9px; background: #fff; border: 1px solid #d6d6d6; border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translate(calc(100% + 24px), -50%); transition: transform 0.2s ease; }
+  #tools-panel.open { transform: translate(0, -50%); }
+  #tools-panel button { width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%; background: none; color: #555; cursor: pointer; display: grid; place-items: center; }
+  #tools-panel button.sw { background: var(--mc); box-shadow: inset 0 0 0 2px #fff; }
+  #tools-panel button.sw.cur { outline: 2.5px solid #1f1f1f; outline-offset: 2px; }
+  #tools-panel button.tg.on { background: #e6e6e6; color: #1f1f1f; }
+  #tools-panel button:hover { color: #1f1f1f; }
+  #tools-panel hr { width: 22px; margin: 2px 0; border: none; border-top: 1px solid #d6d6d6; }
+  #tools-help b { display: inline-block; min-width: 5.2em; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================================================================ -->
+<section class="slide title" data-slide="0">
+  <div>
+    <div class="rule"></div>
+    <div class="sub">Machine Learning · Tutorial 11</div>
+    <h1>EM, Principal Component<br>Analysis and the SVD</h1>
+    <div class="sub">Universität Bern · 02.12.2026</div>
+  </div>
+  <svg id="fig0" viewBox="0 0 700 440" role="img" aria-label="A point cloud with its two principal directions"></svg>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="1">
+  <div>
+    <div class="where">Machine Learning · Tutorial 11</div>
+    <h1>1. Why EM never goes down</h1>
+    <div class="setup side" data-parts="model">
+      <b>Setting:</b> any model $p(x,z;\theta)$, with $x$ observed and $z$ <i>latent</i> (never observed), <span class="nw">discrete ($\sum_z$)</span> or <span class="nw">continuous ($\int dz$):</span>
+      <div class="ex">$$\begin{array}{ll}\text{mixture of Gaussians:}&z=\text{which Gaussian made }x\\\text{missing values:}&z=\text{the values not recorded}\end{array}$$</div>
+      <b>Goal:</b> maximize the log-likelihood over $\theta$:
+      $$\ell(\theta)=\log p(x;\theta)=\underbrace{\log\sum_z p(x,z;\theta)}_{\hspace{-1.6em}\text{log of a sum: hard to maximize}\hspace{-1.6em}}$$
+      <div class="cases">
+        <b>Known $z$:</b><span>$\max_\theta\,\log p(x,z;\theta)$ is easy.</span>
+        <b>Unknown $z$:</b><span>guess it with any $Q(z)$, swap log and sum:</span>
+      </div>
+      $$\ell(\theta)\ \ge\ \mathrm{ELBO}(Q,\theta)=\underbrace{\sum_z Q(z)\log\frac{p(x,z;\theta)}{Q(z)}}_{\hspace{-1.6em}\text{sum of logs: easy to maximize in }\theta\hspace{-1.6em}}$$
+    </div>
+    <div class="side" data-parts="a b">
+      <div class="setup">
+        <b>Log-likelihood:</b>
+        $$\ell(\theta)=\log p(x;\theta)=\log\sum_z p(x,z;\theta)$$
+        <b>ELBO</b>, for any distribution $Q(z)$:
+        $$\mathrm{ELBO}(Q,\theta)=\sum_z Q(z)\log\frac{p(x,z;\theta)}{Q(z)}$$
+      </div>
+      <svg id="fig1" viewBox="0 0 700 360" role="img" aria-label="The log-likelihood and its lower bound, the ELBO, as functions of θ"></svg>
+    </div>
+  </div>
+
+  <div>
+    <div class="part" data-part="model" data-label="model">
+      <div class="q"><b>Model:</b> two Gaussians, $\sigma=1$, weights $\tfrac12$; data $0,1,3,4$.
+        $$p(x,z;\theta)=\tfrac12\,\mathcal N(x;\mu_z,1),\qquad z\in\{1,2\},\qquad\theta=(\mu_1,\mu_2)$$</div>
+      <svg id="fig1m" viewBox="0 0 900 236" role="img" aria-label="The data 0, 1, 3, 4 on a line: with known labels, with hidden labels, and with soft guesses"></svg>
+      <div class="item"><b>$z$ observed</b> (as in GDA):
+        $$\begin{aligned}\log p(x,z;\theta)&=\log\tfrac12+\log\mathcal N(x;\mu_z,1)\\\Rightarrow\quad\mu_k&=\text{mean of the points with }z=k\end{aligned}$$</div>
+      <div class="item"><b>$z$ hidden:</b>
+        $$\ell(\theta)=\sum_i\log\Big(\tfrac12\mathcal N(x^{(i)};\mu_1,1)+\tfrac12\mathcal N(x^{(i)};\mu_2,1)\Big)\ \Rightarrow\ \text{no closed form}$$</div>
+      <div class="item"><b>E-step:</b> guess $z$ softly:
+        $$Q_i(k)=p(z=k\mid x^{(i)};\theta)$$</div>
+      <div class="item"><b>M-step:</b> fit as if $z$ were known, with weights $Q_i(k)$:
+        $$\mu_k=\frac{\sum_i Q_i(k)\,x^{(i)}}{\sum_i Q_i(k)}$$</div>
+      <div class="item">Repeat E and M. Why does $\ell(\theta)$ never go down?</div>
+    </div>
+
+    <div class="part" data-part="a">
+      <div class="q">(a) Use Jensen's inequality for $\log$ to show that $\log p(x;\theta)\ge \mathrm{ELBO}(Q,\theta)$ for every $Q$.
+        For which $Q$ does equality hold?
+        <span class="hint"><i>Hint:</i> apply it to $R=p(x,z;\theta)/Q(z)$, with $z\sim Q$.</span></div>
+      <div class="item"><b>Solution.</b> $R=p(x,z;\theta)/Q(z)$ with $z\sim Q$. We compute its mean:
+        $$\mathbb E[R]\by{z\sim Q}\sum_z Q(z)\,\frac{p(x,z;\theta)}{Q(z)}\htmlClass{st}{{}\by{Q(z)\text{ cancels}}\sum_z p(x,z;\theta)}\htmlClass{st}{{}\by{\text{sum over }z}p(x;\theta)}$$</div>
+      <div class="item">Mean of $\log R$:
+        $$\mathbb E[\log R]\by{z\sim Q}\sum_z Q(z)\log\frac{p(x,z;\theta)}{Q(z)}\htmlClass{st}{{}\by{\text{definition}}\mathrm{ELBO}(Q,\theta)}$$</div>
+      <div class="item"><b>Jensen:</b> $\log$ concave $\Rightarrow$ $\log\mathbb E[R]\ge\mathbb E[\log R]$. Together:
+        $$\log p(x;\theta)\by{p(x;\theta)=\mathbb E[R]}\log\mathbb E[R]\htmlClass{st}{{}\byge{\text{Jensen}}\mathbb E[\log R]}\htmlClass{st}{{}\by{\mathbb E[\log R]=\mathrm{ELBO}}\mathrm{ELBO}(Q,\theta)}$$</div>
+      <div class="item">Equality in Jensen $\iff$ $R$ constant in $z$, so $R$ equals its mean:
+        $$\frac{p(x,z;\theta)}{Q(z)}=\mathbb E[R]\htmlClass{st}{{}\by{\text{computed above}}p(x;\theta)}$$</div>
+      <div class="item">Solve for $Q(z)$:
+        $$Q(z)=\frac{p(x,z;\theta)}{p(x;\theta)}\htmlClass{st}{{}\by{\text{Bayes}}p(z\mid x;\theta)}$$</div>
+      <div class="item">$\Rightarrow$ the best guess is the posterior, which the E-step computes.</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) EM alternates
+        $$\text{E-step: }Q^{(t)}=p(z\mid x;\theta^{(t)}),\qquad\text{M-step: }\theta^{(t+1)}=\arg\max_\theta \mathrm{ELBO}(Q^{(t)},\theta).$$
+        Show that EM never decreases the log-likelihood: $\ell(\theta^{(t+1)})\ge\ell(\theta^{(t)})$.</div>
+      <div class="item"><b>Solution. E-step</b> keeps $\theta^{(t)}$ and picks $Q^{(t)}=p(z\mid x;\theta^{(t)})$, the equality case of (a):
+        $$\ell(\theta^{(t)})=\mathrm{ELBO}(Q^{(t)},\theta^{(t)})$$</div>
+      <div class="item"><b>M-step</b> keeps $Q^{(t)}$ and picks the $\theta^{(t+1)}$ that maximizes $\mathrm{ELBO}(Q^{(t)},\theta)$, so it beats $\theta^{(t)}$:
+        $$\mathrm{ELBO}(Q^{(t)},\theta^{(t)})\le\mathrm{ELBO}(Q^{(t)},\theta^{(t+1)})$$</div>
+      <div class="item"><b>Bound</b> $\mathrm{ELBO}\le\ell$ from (a), at $Q^{(t)}$ and $\theta^{(t+1)}$:
+        $$\mathrm{ELBO}(Q^{(t)},\theta^{(t+1)})\le\ell(\theta^{(t+1)})$$</div>
+      <div class="item">Chain the three:
+        $$\begin{aligned}\ell(\theta^{(t)})&\by{\text{E-step}}\mathrm{ELBO}(Q^{(t)},\theta^{(t)})\htmlClass{st}{{}\byle{\text{M-step}}\mathrm{ELBO}(Q^{(t)},\theta^{(t+1)})}\\&\htmlClass{st}{{}\byle{\text{bound}}\ell(\theta^{(t+1)})}\end{aligned}$$</div>
+      <div class="item">$\Rightarrow$ $\ell(\theta^{(t+1)})\ge\ell(\theta^{(t)})$.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="2">
+  <div>
+    <div class="where">Machine Learning · Tutorial 11</div>
+    <h1>2. PCA by hand</h1>
+    <div class="setup">
+      PCA on the four points
+      $x^{(1)}=(3,1)^\top$, $x^{(2)}=(2,2)^\top$, $x^{(3)}=(5,3)^\top$, $x^{(4)}=(4,4)^\top$.
+    </div>
+    <svg id="fig2" viewBox="0 0 700 596" role="img" aria-label="The four points, their mean, the principal directions and the projections"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) Compute the mean $\bar x$ and the empirical covariance matrix
+        $$\Sigma=\frac1n\sum_{i=1}^n(x^{(i)}-\bar x)(x^{(i)}-\bar x)^\top.$$</div>
+      <div class="item"><b>Solution.</b>
+        $$\bar x=\tfrac14\big[(3,1)^\top+(2,2)^\top+(5,3)^\top+(4,4)^\top\big]=(3.5,\,2.5)^\top$$</div>
+      <div class="item">Centre, $x_c^{(i)}=x^{(i)}-\bar x$:
+        $$\begin{gathered}x_c^{(1)}=(-0.5,-1.5)^\top,\qquad x_c^{(2)}=(-1.5,-0.5)^\top,\\ x_c^{(3)}=(1.5,0.5)^\top,\qquad x_c^{(4)}=(0.5,1.5)^\top\end{gathered}$$</div>
+      <div class="item">With the centred points:
+        $$\Sigma=\tfrac14\sum_{i=1}^4x_c^{(i)}\,x_c^{(i)\top}$$</div>
+      <div class="item">$i=1$, column $\times$ row:
+        $$x_c^{(1)}x_c^{(1)\top}=\begin{pmatrix}\htmlClass{o-c1}{-0.5}\\\htmlClass{o-c2}{-1.5}\end{pmatrix}\begin{pmatrix}\htmlClass{o-r1}{-0.5}&\htmlClass{o-r2}{-1.5}\end{pmatrix}=\begin{pmatrix}\htmlClass{o-11}{0.25}&\htmlClass{o-12}{0.75}\\\htmlClass{o-21}{0.75}&\htmlClass{o-22}{2.25}\end{pmatrix}$$</div>
+      <div class="item"><span class="more" data-more="same234">Same for $i=2,3,4$</span>:
+        $$\Sigma=\tfrac14\Big[\underset{i=1}{\begin{pmatrix}0.25&0.75\\0.75&2.25\end{pmatrix}}+\underset{i=2}{\begin{pmatrix}2.25&0.75\\0.75&0.25\end{pmatrix}}+\underset{i=3}{\begin{pmatrix}2.25&0.75\\0.75&0.25\end{pmatrix}}+\underset{i=4}{\begin{pmatrix}0.25&0.75\\0.75&2.25\end{pmatrix}}\Big]$$</div>
+      <div class="item">$$=\tfrac14\begin{pmatrix}5&3\\3&5\end{pmatrix}=\begin{pmatrix}5/4&3/4\\3/4&5/4\end{pmatrix}$$</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) Compute the eigenvalues $\lambda_1\ge\lambda_2$ and unit eigenvectors $u_1$, $u_2$ of
+        $$\Sigma=\begin{pmatrix}5/4&3/4\\3/4&5/4\end{pmatrix}.$$
+        Which one is the first principal direction?</div>
+      <div class="item"><b>Solution.</b>
+        $$\det(\Sigma-\lambda I)=\det\begin{pmatrix}\htmlClass{d-11}{\tfrac54-\lambda}&\htmlClass{d-12}{\tfrac34}\\[0.4em]\htmlClass{d-21}{\tfrac34}&\htmlClass{d-22}{\tfrac54-\lambda}\end{pmatrix}$$</div>
+      <div class="item">$$=\htmlClass{d-p1}{\big(\tfrac54-\lambda\big)\big(\tfrac54-\lambda\big)}\htmlClass{d-p2}{{}-\tfrac34\cdot\tfrac34}$$</div>
+      <div class="item">$$=\big(\tfrac54-\lambda\big)^2-\tfrac{9}{16}=0$$</div>
+      <div class="item">$$\tfrac54-\lambda=\pm\tfrac34\quad\Rightarrow\quad \lambda_1=2,\qquad \lambda_2=\tfrac12$$</div>
+      <div class="item">$\lambda_1=2$, $u=(a,b)^\top$: solve $(\Sigma-2I)\,u=0$, row $\times$ column:
+        $$\begin{pmatrix}-3/4&3/4\\3/4&-3/4\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix}=\begin{pmatrix}-\frac34a+\frac34b\\[0.2em]\frac34a-\frac34b\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}\htmlClass{st}{{}\quad\Rightarrow\quad a=b}$$</div>
+      <div class="item"><b>Unit length:</b> $a=b$, so divide $(1,1)^\top$ by its length:
+        $$\left\|\begin{pmatrix}1\\1\end{pmatrix}\right\|=\sqrt{1^2+1^2}=\sqrt2\quad\Rightarrow\quad u_1=\tfrac{1}{\sqrt2}(1,1)^\top$$</div>
+      <div class="item">$\lambda_2=\tfrac12$: <span class="more" data-more="lam2">in the same way</span> $a=-b$:
+        $$u_2=\tfrac{1}{\sqrt2}(1,-1)^\top$$</div>
+      <div class="item">The first principal direction is $u_1$, the eigenvector of the largest eigenvalue (each $u_j$ is defined only up to sign).</div>
+    </div>
+
+    <div class="part" data-part="c">
+      <div class="q">(c) Compute the scores $y^{(i)}=u_1^\top(x^{(i)}-\bar x)$ and the reconstructions $\hat x^{(i)}=\bar x+y^{(i)}u_1$.
+        Check that the variance of the scores is $\lambda_1$.
+        <div class="recall">$$\bar x=(3.5,\,2.5)^\top,\qquad u_1=\tfrac{1}{\sqrt2}(1,1)^\top,\qquad\lambda_1=2$$</div></div>
+      <div class="item"><b>Solution.</b> $i=1$, row $\times$ column:
+        $$y^{(1)}=u_1^\top\big(x^{(1)}-\bar x\big)=\tfrac{1}{\sqrt2}\begin{pmatrix}1&1\end{pmatrix}\begin{pmatrix}-0.5\\-1.5\end{pmatrix}$$</div>
+      <div class="item">$$=\tfrac{1}{\sqrt2}\big(1\cdot(-0.5)+1\cdot(-1.5)\big)=-\tfrac{2}{\sqrt2}=-\sqrt2$$</div>
+      <div class="item"><span class="more" data-more="ysame">Same for $i=2,3,4$</span>:
+        $$y^{(1)}=y^{(2)}=-\sqrt2,\qquad y^{(3)}=y^{(4)}=\sqrt2$$</div>
+      <div class="item">Reconstruction, $i=1$:
+        $$\hat x^{(1)}=\bar x+y^{(1)}u_1=\begin{pmatrix}3.5\\2.5\end{pmatrix}-\sqrt2\cdot\tfrac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}2.5\\1.5\end{pmatrix}$$</div>
+      <div class="item"><span class="more" data-more="xhsame">Same for $i=2,3,4$</span>:
+        $$\hat x^{(1)}=\hat x^{(2)}=(2.5,\,1.5)^\top,\qquad \hat x^{(3)}=\hat x^{(4)}=(4.5,\,3.5)^\top$$</div>
+      <div class="item"><b>Mean of the scores:</b>
+        $$\bar y=\frac1n\sum_{i=1}^n y^{(i)}=\tfrac14\big(-\sqrt2-\sqrt2+\sqrt2+\sqrt2\big)=0$$</div>
+      <div class="item"><b>Variance of the scores:</b>
+        $$\frac1n\sum_{i=1}^n\big(y^{(i)}-\bar y\big)^2\by{\bar y=0}\tfrac14\big[(-\sqrt2)^2+(-\sqrt2)^2+(\sqrt2)^2+(\sqrt2)^2\big]=2=\lambda_1$$</div>
+    </div>
+
+    <div class="part" data-part="d">
+      <div class="q">(d) Compute the mean squared reconstruction error $\frac1n\sum_{i=1}^n\|x^{(i)}-\hat x^{(i)}\|^2$ and compare it with $\lambda_2$.
+        <div class="recall">$$\hat x^{(1)}=\hat x^{(2)}=(2.5,\,1.5)^\top,\qquad\hat x^{(3)}=\hat x^{(4)}=(4.5,\,3.5)^\top,\qquad\lambda_2=\tfrac12$$</div></div>
+      <div class="item"><b>Solution.</b>
+        $$x^{(i)}-\hat x^{(i)}=(0.5,-0.5)^\top,\ (-0.5,0.5)^\top,\ (0.5,-0.5)^\top,\ (-0.5,0.5)^\top$$</div>
+      <div class="item">$$\|x^{(i)}-\hat x^{(i)}\|^2=0.25+0.25=\tfrac12\quad\text{for every }i$$</div>
+      <div class="item">Average over the four points:
+        $$\tfrac14\big(\tfrac12+\tfrac12+\tfrac12+\tfrac12\big)=\tfrac12=\lambda_2$$</div>
+      <div class="item">$\lambda_2$ is the variance along $u_2$, the direction we dropped.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="3">
+  <div>
+    <div class="where">Machine Learning · Tutorial 11</div>
+    <h1>3. Why the top eigenvector</h1>
+    <div class="setup">
+      Centred data: $\bar x=0$, $\Sigma=\frac1n\sum_{i=1}^n x^{(i)}x^{(i)\top}$.
+      Unit vector $u$; score of $x^{(i)}$: $u^\top x^{(i)}$.
+    </div>
+    <svg id="fig3" viewBox="0 0 700 680" role="img" aria-label="The centred data projected on a direction u, and the variance and error as u turns"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) (i) Show that the variance of the scores, $\frac1n\sum_{i=1}^n(u^\top x^{(i)})^2$, equals $u^\top\Sigma u$.
+        <span class="qi">(ii) Maximize it subject to $u^\top u=1$ with a Lagrange multiplier.</span>
+        <span class="qi">(iii) Show that the maximizer is an eigenvector of $\Sigma$ and that the variance equals its eigenvalue.</span>
+        <span class="hint"><i>Hint:</i> $\nabla_u(u^\top Au)=2Au$ for a symmetric matrix $A$.</span></div>
+      <div class="item"><b>Solution. (i)</b> We compute:
+        $$\begin{aligned}\frac1n\sum\nolimits_{i=1}^n(u^\top x^{(i)})^2&\by{(u^\top x)^2=u^\top x\,x^\top u}\frac1n\sum\nolimits_{i=1}^n u^\top x^{(i)}x^{(i)\top}u\\&\htmlClass{st}{{}\by{u\text{ does not depend on }i}u^\top\Big(\frac1n\sum\nolimits_{i=1}^n x^{(i)}x^{(i)\top}\Big)u}\\&\htmlClass{st}{{}\by{\text{definition of }\Sigma}u^\top\Sigma u}\end{aligned}$$</div>
+      <div class="item"><b>(ii) Problem:</b> fix the length, since $(2u)^\top\Sigma(2u)=4\,u^\top\Sigma u$:
+        $$\max_{u}\ u^\top\Sigma u\qquad\text{subject to}\qquad u^\top u=1$$</div>
+      <div class="item"><b>Lagrangian:</b> one multiplier $\lambda$ for the constraint $u^\top u-1=0$:
+        $$\mathcal L(u,\lambda)=u^\top\Sigma u-\lambda\,(u^\top u-1)$$</div>
+      <div class="item"><b>Derivatives</b> $=0$, hint with $A=\Sigma$ and $A=I$:
+        $$\begin{aligned}\nabla_u\mathcal L&=2\Sigma u-2\lambda u=0&&\Longrightarrow\quad\Sigma u=\lambda u\\\partial_\lambda\mathcal L&=-(u^\top u-1)=0&&\Longrightarrow\quad u^\top u=1\end{aligned}$$</div>
+      <div class="item"><b>(iii)</b> $\Rightarrow$ candidates: unit eigenvectors of $\Sigma$, with $\lambda$ the eigenvalue.</div>
+      <div class="item"><b>Variance of a candidate:</b> we compute:
+        $$u^\top\Sigma u\by{\Sigma u=\lambda u}\lambda\,u^\top u\htmlClass{st}{{}\by{u^\top u=1}\lambda}$$</div>
+      <div class="item">$\Rightarrow$ maximum: the largest eigenvalue $\lambda_1$, at $u=u_1$.</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) Show that for a unit vector $u$
+        $$\|x\|^2=(u^\top x)^2+\|x-uu^\top x\|^2.$$
+        Conclude that $u_1$ also minimizes the mean squared reconstruction error $\frac1n\sum_{i=1}^n\|x^{(i)}-uu^\top x^{(i)}\|^2$.</div>
+      <div class="item"><b>Solution.</b> $x$ = projection on $u$ + the rest:
+        $$x=\underbrace{uu^\top x}_{\text{projection}}+\underbrace{(x-uu^\top x)}_{\text{rest}}$$</div>
+      <div class="item"><b>Right angle:</b> the rest is orthogonal to $u$:
+        $$u^\top(x-uu^\top x)=u^\top x-(u^\top u)\,u^\top x\htmlClass{st}{{}\by{u^\top u=1}u^\top x-u^\top x=0}$$</div>
+      <div class="item"><b>Pythagoras:</b> right angle $\Rightarrow$ squared lengths add:
+        $$\|x\|^2=\|uu^\top x\|^2+\|x-uu^\top x\|^2$$</div>
+      <div class="item"><b>Projection length:</b> $u^\top x$ is a number. We compute:
+        $$\begin{aligned}\|uu^\top x\|^2&=\|(u^\top x)\,u\|^2\htmlClass{st}{{}\by{\|c\,u\|=|c|\,\|u\|}(u^\top x)^2\,\|u\|^2}\htmlClass{st}{{}\by{\|u\|=1}(u^\top x)^2}\\&\htmlClass{st}{\Rightarrow\quad\|x\|^2\by{\text{Pythagoras}}(u^\top x)^2+\|x-uu^\top x\|^2}\end{aligned}$$</div>
+      <div class="item"><b>Average over the data:</b> this for each $x^{(i)}$, summed over $i$, divided by $n$:
+        $$\underbrace{\frac1n\sum_{i=1}^n\|x^{(i)}\|^2}_{\text{fixed}}=\underbrace{\frac1n\sum_{i=1}^n(u^\top x^{(i)})^2}_{\text{variance }=\,u^\top\Sigma u}+\underbrace{\frac1n\sum_{i=1}^n\|x^{(i)}-uu^\top x^{(i)}\|^2}_{\text{error}}$$</div>
+      <div class="item">$\Rightarrow$ error smallest $\iff$ $u^\top\Sigma u$ largest $\overset{\htmlClass{why}{[\,\max=\lambda_1\text{ at }u_1\,]}}{\iff}$ $u=u_1$.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="4">
+  <div>
+    <div class="where">Machine Learning · Tutorial 11</div>
+    <h1>4. Centring and units</h1>
+    <svg id="fig4" viewBox="0 0 700 606" role="img" aria-label="The data seen from the origin, and the data in two units"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) PCA picks the unit $u$ that maximises the variance of the projections.
+        Forgetting to subtract the mean changes what we maximise:
+        $$\begin{gathered}\tfrac1n\textstyle\sum_i\big(u^\top(x^{(i)}-\bar x)\big)^2=u^\top\Sigma u\quad\longrightarrow\quad\tfrac1n\textstyle\sum_i\big(u^\top x^{(i)}\big)^2=u^\top Mu\\[0.3em] \text{with}\quad M=\tfrac1n\textstyle\sum_{i=1}^n x^{(i)}x^{(i)\top}\end{gathered}$$
+        <span class="qi">(i) Show that $M=\Sigma+\bar x\bar x^\top$.</span>
+        <span class="qi">(ii) For these four points, where does the $\text{top eigenvector of }M$ roughly point?</span>
+        <div class="recall">$$x^{(1)}=(3,1)^\top,\quad x^{(2)}=(2,2)^\top,\quad x^{(3)}=(5,3)^\top,\quad x^{(4)}=(4,4)^\top$$</div></div>
+      <div class="item"><b>Solution. (i)</b> $x^{(i)}=x_c^{(i)}+\bar x$:
+        $$M=\frac1n\sum\nolimits_{i=1}^n\big(\htmlClass{e-a1}{x_c^{(i)}}+\htmlClass{e-b1}{\bar x}\big)\big(\htmlClass{e-a2}{x_c^{(i)}}+\htmlClass{e-b2}{\bar x}\big)^\top$$</div>
+      <div class="item">Multiply out:
+        $$M=\frac1n\sum\nolimits_{i=1}^n\Big[\htmlClass{e-s1}{\htmlClass{e-t1}{x_c^{(i)}x_c^{(i)\top}}}\htmlClass{e-s2}{{}+\htmlClass{e-t2}{x_c^{(i)}\bar x^\top}}\htmlClass{e-s3}{{}+\htmlClass{e-t3}{\bar x\,x_c^{(i)\top}}}\htmlClass{e-s4}{{}+\htmlClass{e-t4}{\bar x\bar x^\top}}\Big]$$</div>
+      <div class="item">Sum term by term:
+        $$\begin{aligned}M&=\Sigma+\Big(\frac1n\sum\nolimits_i x_c^{(i)}\Big)\bar x^\top+\bar x\Big(\frac1n\sum\nolimits_i x_c^{(i)}\Big)^\top+\bar x\bar x^\top\\&\htmlClass{z-1}{{}\by{\sum\nolimits_i x_c^{(i)}=0}\Sigma+\bar x\bar x^\top}\end{aligned}$$</div>
+    </div>
+
+    <div class="part" data-part="a2" data-label="(a) cont.">
+      <div class="q">(a), continued: (ii) for these four points, where does the $\text{top eigenvector of }M$ roughly point?
+        <div class="recall">$$\begin{gathered}x^{(1)}=(3,1)^\top,\quad x^{(2)}=(2,2)^\top,\quad x^{(3)}=(5,3)^\top,\quad x^{(4)}=(4,4)^\top\\[0.3em] \bar x=(3.5,\,2.5)^\top,\qquad\lambda_1=2,\qquad u_1=\tfrac{1}{\sqrt2}(1,1)^\top\end{gathered}$$</div></div>
+      <div class="item"><b>What we maximise:</b> we compute $u^\top Mu$:
+        $$u^\top Mu\by{M=\Sigma+\bar x\bar x^\top}u^\top\Sigma u+(u^\top\bar x)(\bar x^\top u)\htmlClass{st}{{}\by{\bar x^\top u=u^\top\bar x}u^\top\Sigma u+(u^\top\bar x)^2}$$</div>
+      <div class="item"><b>Range of each term</b> for a unit $u$:
+        $$\begin{aligned}0&\byle{\text{variance}}u^\top\Sigma u\byle{\max=\lambda_1}2\\\htmlClass{st}{0}&\htmlClass{stx}{{}\byle{\text{square}}(u^\top\bar x)^2\byle{\text{Cauchy–Schwarz}}\|u\|^2\,\|\bar x\|^2}\htmlClass{st}{{}\by{\|u\|=1}\|\bar x\|^2=3.5^2+2.5^2=18.5}\end{aligned}$$</div>
+      <div class="item">$\Rightarrow$ as $u$ turns, the second term goes from $0$ ($u\perp\bar x$) to $18.5$ ($u\parallel\bar x$, equality in Cauchy–Schwarz), the first moves by at most $2$: the second term decides.</div>
+      <div class="item">$\Rightarrow$ the $\text{top eigenvector of }M$ points roughly along $\bar x$, where the second term is largest.</div>
+      <div class="item"><b>Check</b> (numerically):
+        $$\begin{aligned}\text{top eigenvector of }M&\approx(0.81,\,0.59)^\top\\\htmlClass{st}{\bar x/\|\bar x\|\mathrlap{{}\approx(0.81,\,0.58)^\top}}&\hphantom{{}\approx(0.81,\,0.58)^\top}\\\htmlClass{st}{u_1\mathrlap{{}\approx(0.71,\,0.71)^\top}}&\hphantom{{}\approx(0.71,\,0.71)^\top}\end{aligned}$$</div>
+      <div class="item">$\Rightarrow$ it shows where the data are ($\bar x$), not how they spread ($u_1$).</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) Now the first feature of the four points is measured in millimetres instead of centimetres, so every $x_1^{(i)}$ is multiplied by $10$.
+        <span class="qi">(i) How do $\Sigma$ and $u_1$ change?</span>
+        <span class="qi">(ii) What changes if we first divide each centred feature by its standard deviation?</span>
+        <div class="recall">$$\text{cm:}\quad\Sigma=\begin{pmatrix}5/4&3/4\\3/4&5/4\end{pmatrix},\qquad u_1=\tfrac{1}{\sqrt2}(1,1)^\top$$</div></div>
+      <div class="item"><b>Solution. (i)</b> One centred point, row $\times$ column:
+        $$x_cx_c^\top=\begin{pmatrix}x_{c,1}^2&x_{c,1}x_{c,2}\\x_{c,2}x_{c,1}&x_{c,2}^2\end{pmatrix}$$</div>
+      <div class="item"><b>Scale the features:</b> $x_{c,1}\to\alpha_1x_{c,1}$ and $x_{c,2}\to\alpha_2x_{c,2}$:
+        $$x_cx_c^\top\ \longrightarrow\ \begin{pmatrix}\alpha_1^2\,x_{c,1}^2&\alpha_1\alpha_2\,x_{c,1}x_{c,2}\\\alpha_1\alpha_2\,x_{c,2}x_{c,1}&\alpha_2^2\,x_{c,2}^2\end{pmatrix}$$</div>
+      <div class="item"><b>Average over the points</b>, $\Sigma=\frac1n\sum_i x_c^{(i)}x_c^{(i)\top}$:
+        $$\Sigma\ \longrightarrow\ \begin{pmatrix}\alpha_1^2\,\Sigma_{11}&\alpha_1\alpha_2\,\Sigma_{12}\\\alpha_1\alpha_2\,\Sigma_{21}&\alpha_2^2\,\Sigma_{22}\end{pmatrix}$$</div>
+      <div class="item"><b>Millimetres:</b> $x_1$ and $\bar x_1$ both $\times10$, so $x_{c,1}\to10\,x_{c,1}$: $\alpha_1=10$, $\alpha_2=1$:
+        $$\text{mm: }\Sigma=\begin{pmatrix}100\cdot\frac54&10\cdot\frac34\\[0.3em]10\cdot\frac34&\frac54\end{pmatrix}\htmlClass{st}{{}=\begin{pmatrix}125&15/2\\15/2&5/4\end{pmatrix}}$$</div>
+      <div class="item">Variance along the first axis $\Sigma_{11}=125\gg\Sigma_{22}=\tfrac54$ $\Rightarrow$ $u_1$ almost along the first axis$\htmlClass{z-4}{{}\ \ \Rightarrow\ \text{PCA depends on the units.}}$</div>
+    </div>
+
+    <div class="part" data-part="b2" data-label="(b) cont.">
+      <div class="q">(b), continued: (ii) what changes if we first divide each centred feature by its standard deviation?
+        <div class="recall">$$\text{cm:}\quad\Sigma=\begin{pmatrix}5/4&3/4\\3/4&5/4\end{pmatrix}$$</div></div>
+      <div class="item"><b>Solution.</b> In mm every $x_{c,1}$ is $\times10$, so its standard deviation is $\times10$ too:
+        $$x_{c,1}^{\text{mm}}=10\,x_{c,1}^{\text{cm}}\quad\overset{\htmlClass{why}{[\,\sigma_1^2=\frac1n\sum_i(x_{c,1}^{(i)})^2\,]}}{\Longrightarrow}\quad\sigma_1^{\text{mm}}=10\,\sigma_1^{\text{cm}}$$</div>
+      <div class="item"><b>Divide by it:</b>
+        $$\frac{x_{c,1}^{\text{mm}}}{\sigma_1^{\text{mm}}}=\frac{10\,x_{c,1}^{\text{cm}}}{10\,\sigma_1^{\text{cm}}}\htmlClass{st}{{}\by{10\text{ cancels}}\frac{x_{c,1}^{\text{cm}}}{\sigma_1^{\text{cm}}}}$$</div>
+      <div class="item">$\Rightarrow$ the standardized points are the same in cm and mm $\Rightarrow$ same covariance matrix, same $u_1$: PCA no longer depends on the units.</div>
+      <div class="item"><b>Which $u_1$?</b> In cm both features have the same variance $\tfrac54$ (the diagonal of $\Sigma$), so standardizing divides both by the same number: a zoom, which turns no direction.</div>
+      <div class="item">$\Rightarrow$ $u_1=\tfrac{1}{\sqrt2}(1,1)^\top$ as before, now in cm and in mm.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="5">
+  <div>
+    <div class="where">Machine Learning · Tutorial 11</div>
+    <h1>5. PCA with the SVD</h1>
+    <div class="setup">
+      <b>Data matrix:</b> the $n$ centred points $x_c^{(i)}=x^{(i)}-\bar x$ as rows:
+      $$X_c=\begin{pmatrix}x_c^{(1)}&x_c^{(2)}&\cdots&x_c^{(n)}\end{pmatrix}^{\!\top}\in\mathbb R^{n\times d}$$
+      <b>Thin SVD:</b> $X_c=USV^\top$, with
+      <div class="cases">
+        <b>$U\in\mathbb R^{n\times d}$:</b><span>orthonormal columns $a_1,\dots,a_d$, $U^\top U=I$</span>
+        <b>$S\in\mathbb R^{d\times d}$:</b><span>$\operatorname{diag}(s_1,\dots,s_d)$, $s_1\ge\dots\ge s_d\ge0$</span>
+        <b>$V\in\mathbb R^{d\times d}$:</b><span>orthonormal columns $v_1,\dots,v_d$, $V^\top V=I$</span>
+      </div>
+    </div>
+    <svg id="fig5" viewBox="0 0 700 490" role="img" aria-label="The matrices of the SVD and of the covariance for four centred points"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) Show that the columns $v_j$ of $V$ are eigenvectors of $\Sigma$ with eigenvalues $\lambda_j=s_j^2/n$.</div>
+      <div class="item"><b>Solution.</b> We compute $\Sigma$ as one matrix product:
+        $$\begin{aligned}\Sigma&=\frac1n\sum\nolimits_{i=1}^n x_c^{(i)}x_c^{(i)\top}\\&\htmlClass{st}{{}\by{\text{column }i\,\times\,\text{row }i,\ \text{summed}}\frac1n\underbrace{\begin{pmatrix}x_c^{(1)}&\cdots&x_c^{(n)}\end{pmatrix}}_{X_c^\top}\underbrace{\begin{pmatrix}x_c^{(1)\top}\\\vdots\\x_c^{(n)\top}\end{pmatrix}}_{X_c}=\frac1nX_c^\top X_c}\end{aligned}$$</div>
+      <div class="item">We compute $\Sigma$ with the SVD:
+        $$\begin{aligned}\Sigma=\frac1nX_c^\top X_c&\by{X_c=USV^\top}\frac1n\,(USV^\top)^\top\,USV^\top\\&\htmlClass{st}{{}\by{(ABC)^\top=C^\top B^\top A^\top,\ S^\top=S}\frac1n\,VSU^\top\,USV^\top}\\&\htmlClass{st}{{}\by{U^\top U=I}\frac1n\,VSSV^\top=V\,\frac{S^2}{n}\,V^\top}\end{aligned}$$</div>
+    </div>
+
+    <div class="part" data-part="a2" data-label="(a) cont.">
+      <div class="q">(a), continued: show that the columns $v_j$ of $V$ are eigenvectors of $\Sigma$ with eigenvalues $\lambda_j=s_j^2/n$.</div>
+      <div class="item">Multiply $\Sigma=V\,\tfrac{S^2}{n}\,V^\top$ by $V$ on the right:
+        $$\Sigma V=V\,\frac{S^2}{n}\,V^\top V\htmlClass{st}{{}\by{V^\top V=I}V\,\frac{S^2}{n}}$$</div>
+      <div class="item"><b>Column by column:</b> both sides as columns:
+        $$\begin{aligned}\Sigma V&=\Sigma\begin{pmatrix}v_1&\cdots&v_d\end{pmatrix}\htmlClass{st}{{}\by{\Sigma\text{ times each column}}\begin{pmatrix}\Sigma v_1&\cdots&\Sigma v_d\end{pmatrix}}\\V\,\frac{S^2}{n}&\htmlClass{st}{{}=\begin{pmatrix}v_1&\cdots&v_d\end{pmatrix}\begin{pmatrix}s_1^2/n&&\\&\ddots&\\&&s_d^2/n\end{pmatrix}}\\&\htmlClass{st}{{}\by{\text{column }j\text{ times }s_j^2/n}\begin{pmatrix}\frac{s_1^2}{n}v_1&\cdots&\frac{s_d^2}{n}v_d\end{pmatrix}}\end{aligned}$$</div>
+      <div class="item">Same column $j$ on both sides:
+        $$\Sigma v_j=\frac{s_j^2}{n}\,v_j\quad\Rightarrow\quad v_j\text{ eigenvector of }\Sigma,\ \ \lambda_j=\frac{s_j^2}{n}$$</div>
+      <div class="item">$s_1\ge s_2\ge\dots$ $\Rightarrow$ first $k$ columns of $V$ = first $k$ principal directions.</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) Without computing an SVD, for the four centred points of Problem 2:
+        <span class="qi">(i) What are $s_1$ and $s_2$?</span>
+        <span class="qi">(ii) What are $v_1$ and $v_2$?</span>
+        <div class="recall">$$\begin{gathered}n=4\\[0.3em] \lambda_1=2,\ \ u_1=\tfrac{1}{\sqrt2}(1,1)^\top,\qquad \lambda_2=\tfrac12,\ \ u_2=\tfrac{1}{\sqrt2}(1,-1)^\top\end{gathered}$$</div></div>
+      <div class="item"><b>Solution. (i)</b> $\lambda_j=s_j^2/n$ $\Rightarrow$ $s_j=\sqrt{n\lambda_j}$. We compute:
+        $$s_1\by{n=4,\ \lambda_1=2}\sqrt{4\cdot2}=2\sqrt2\approx2.83,\qquad\htmlClass{st}{s_2\by{\lambda_2=\frac12}\sqrt{4\cdot\tfrac12}=\sqrt2\approx1.41}$$</div>
+      <div class="item"><b>(ii)</b> $v_j$ unit eigenvector of $\Sigma$ $\Rightarrow$ $v_1=u_1$ and $v_2=u_2$, up to sign.</div>
+    </div>
+
+    <div class="part" data-part="c">
+      <div class="q">(c) Keep only the first term of the SVD: $\hat X_c=s_1\,a_1v_1^\top$, where $a_1$ is the first column of $U$. Show:<br>
+        (i) $\hat X_c=X_cv_1v_1^\top$;<br>
+        (ii) row $i$ of $\hat X_c$ is the centred PCA reconstruction $\hat x^{(i)}-\bar x$, where $\hat x^{(i)}=\bar x+y^{(i)}u_1$ and $y^{(i)}=u_1^\top x_c^{(i)}$.</div>
+      <div class="item"><b>Solution. (i)</b> We compute:
+        $$\begin{aligned}X_cv_1&\by{X_c=USV^\top}USV^\top v_1\\&\htmlClass{st}{{}\by{V^\top v_1=e_1}USe_1}\htmlClass{st}{{}\by{Se_1=s_1e_1}s_1\,Ue_1}\htmlClass{st}{{}\by{Ue_1=a_1}s_1a_1}\end{aligned}$$</div>
+      <div class="item">Multiply by $v_1^\top$ on the right:
+        $$X_cv_1v_1^\top=s_1a_1v_1^\top\htmlClass{st}{{}\by{\text{definition}}\hat X_c}$$</div>
+      <div class="item"><b>(ii)</b> Row $i$ of $X_c$ is $x_c^{(i)\top}$. We compute:
+        $$\begin{aligned}\text{row }i\text{ of }\hat X_c&\by{\hat X_c=X_cv_1v_1^\top}\big(x_c^{(i)\top}v_1\big)\,v_1^\top\htmlClass{st}{{}\by{v_1=u_1}\big(u_1^\top x_c^{(i)}\big)\,u_1^\top}\\&\htmlClass{st}{{}\by{y^{(i)}=u_1^\top x_c^{(i)}}y^{(i)}\,u_1^\top}\htmlClass{st}{{}\by{\hat x^{(i)}=\bar x+y^{(i)}u_1}\big(\hat x^{(i)}-\bar x\big)^\top}\end{aligned}$$</div>
+    </div>
+
+    <div class="part" data-part="c2" data-label="(c) cont.">
+      <div class="q">(c), continued: (iii) for the four centred points of Problem 2, show that $\|X_c-\hat X_c\|_F^2=s_2^2$. Compare with the PCA mean squared error.
+        <div class="recall">$$\begin{gathered}x^{(i)}-\bar x=(-0.5,-1.5)^\top,\ (-1.5,-0.5)^\top,\ (1.5,0.5)^\top,\ (0.5,1.5)^\top\\\hat x^{(i)}-\bar x=(-1,-1)^\top,\ (-1,-1)^\top,\ (1,1)^\top,\ (1,1)^\top\\[0.3em] s_2=\sqrt2\end{gathered}$$</div></div>
+      <div class="item"><b>Solution.</b> Row by row:
+        $$\begin{aligned}\text{row }i\text{ of }X_c&=(x^{(i)}-\bar x)^\top\\\htmlClass{st}{\text{row }i\text{ of }\hat X_c}&\htmlClass{stx}{{}\by{\text{(ii)}}(\hat x^{(i)}-\bar x)^\top}\end{aligned}$$</div>
+      <div class="item"><b>Subtract:</b>
+        $$\text{row }i\text{ of }X_c-\hat X_c=(x^{(i)}-\bar x)^\top-(\hat x^{(i)}-\bar x)^\top\htmlClass{st}{{}\by{\bar x\text{ cancels}}(x^{(i)}-\hat x^{(i)})^\top}$$</div>
+      <div class="item"><b>Frobenius norm:</b> all squared entries, row by row:
+        $$\|X_c-\hat X_c\|_F^2=\sum_{i=1}^4\|x^{(i)}-\hat x^{(i)}\|^2\htmlClass{st}{{}=4\cdot\big(0.5^2+0.5^2\big)=2}\htmlClass{st}{{}\by{s_2=\sqrt2}s_2^2}$$</div>
+      <div class="item"><b>PCA mean squared error:</b> divide by $n$:
+        $$\frac1n\sum_{i=1}^n\|x^{(i)}-\hat x^{(i)}\|^2=\frac{s_2^2}{n}\htmlClass{st}{{}\by{\lambda_j=s_j^2/n}\lambda_2}$$</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- The full working behind each expandable phrase (⌘-click it) -->
+<div id="more-store" hidden>
+  <div data-more="ysame">
+    $$y^{(2)}=\tfrac{1}{\sqrt2}\begin{pmatrix}1&1\end{pmatrix}\begin{pmatrix}-1.5\\-0.5\end{pmatrix}=-\tfrac{2}{\sqrt2}=-\sqrt2$$
+    $$y^{(3)}=\tfrac{1}{\sqrt2}\begin{pmatrix}1&1\end{pmatrix}\begin{pmatrix}1.5\\0.5\end{pmatrix}=\tfrac{2}{\sqrt2}=\sqrt2$$
+    $$y^{(4)}=\tfrac{1}{\sqrt2}\begin{pmatrix}1&1\end{pmatrix}\begin{pmatrix}0.5\\1.5\end{pmatrix}=\tfrac{2}{\sqrt2}=\sqrt2$$
+  </div>
+  <div data-more="xhsame">
+    $$y^{(2)}=y^{(1)}\ \Rightarrow\ \hat x^{(2)}=\hat x^{(1)}=(2.5,\,1.5)^\top$$
+    $$\hat x^{(3)}=\begin{pmatrix}3.5\\2.5\end{pmatrix}+\sqrt2\cdot\tfrac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}4.5\\3.5\end{pmatrix}$$
+    $$y^{(4)}=y^{(3)}\ \Rightarrow\ \hat x^{(4)}=\hat x^{(3)}=(4.5,\,3.5)^\top$$
+  </div>
+  <div data-more="same234">
+    $$x_c^{(2)}x_c^{(2)\top}=\begin{pmatrix}-1.5\\-0.5\end{pmatrix}\begin{pmatrix}-1.5&-0.5\end{pmatrix}=\begin{pmatrix}2.25&0.75\\0.75&0.25\end{pmatrix}$$
+    $$x_c^{(3)}x_c^{(3)\top}=\begin{pmatrix}1.5\\0.5\end{pmatrix}\begin{pmatrix}1.5&0.5\end{pmatrix}=\begin{pmatrix}2.25&0.75\\0.75&0.25\end{pmatrix}$$
+    $$x_c^{(4)}x_c^{(4)\top}=\begin{pmatrix}0.5\\1.5\end{pmatrix}\begin{pmatrix}0.5&1.5\end{pmatrix}=\begin{pmatrix}0.25&0.75\\0.75&2.25\end{pmatrix}$$
+  </div>
+  <div data-more="lam2">
+    $$(\Sigma-\tfrac12I)\,u=\begin{pmatrix}3/4&3/4\\3/4&3/4\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}\quad\Leftrightarrow\quad\left\{\begin{aligned}\tfrac34a+\tfrac34b&=0\\\tfrac34a+\tfrac34b&=0\end{aligned}\right.$$
+    $$\Rightarrow\quad a=-b\qquad(\text{row 2}=\text{row 1})$$
+    $$u\propto\begin{pmatrix}1\\-1\end{pmatrix},\qquad\left\|\begin{pmatrix}1\\-1\end{pmatrix}\right\|=\sqrt2\quad\Rightarrow\quad u_2=\tfrac1{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}$$
+  </div>
+</div>
+</main>
+
+<nav id="toc" aria-label="Contents">
+  <button id="toc-btn" aria-label="Contents"><svg viewBox="0 0 18 14"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <div id="toc-panel"></div>
+</nav>
+<div class="progress"><div id="bar"></div></div>
+<div class="nav"><button id="fs" aria-label="Full screen" title="Full screen (F)"></button><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+
+<script>
+// ---------- The data of Problem 2 ----------
+const P = [[3, 1], [2, 2], [5, 3], [4, 4]], n = P.length;
+const sum = a => a.reduce((s, v) => s + v, 0);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const add = (a, b, t = 1) => [a[0] + t * b[0], a[1] + t * b[1]];
+const mean = Q => [0, 1].map(d => sum(Q.map(q => q[d])) / Q.length);
+const cov = Q => { // [Σ11, Σ12, Σ22]
+  const m = mean(Q), r = [0, 0, 0];
+  Q.forEach(([a, b]) => { a -= m[0]; b -= m[1]; r[0] += a * a; r[1] += a * b; r[2] += b * b; });
+  return r.map(v => v / Q.length);
+};
+const eig = ([a, b, c]) => { // eigenvalues λ1 ≥ λ2 and unit eigenvectors u1, u2 of [[a, b], [b, c]]
+  const t = Math.hypot((a - c) / 2, b), ang = 0.5 * Math.atan2(2 * b, a - c);
+  return { l: [(a + c) / 2 + t, (a + c) / 2 - t], u: [[Math.cos(ang), Math.sin(ang)], [Math.sin(ang), -Math.cos(ang)]] };
+};
+const XBAR = mean(P), C = P.map(p => add(p, XBAR, -1));       // the mean and the centred points
+const SIG = cov(P), E1 = eig(SIG), U1 = E1.u[0], U2 = E1.u[1];  // Σ, λ = (2, 1/2), u1 = (1, 1)/√2, u2 = (1, −1)/√2
+const Y = C.map(c => dot(U1, c)), XH = Y.map(y => add(XBAR, U1, y)); // the scores and the reconstructions
+
+// ---------- Steps: [slide, part, number of items shown, figure] ----------
+const reveal = (slide, part, figs, subs = {}) => figs.flatMap((f, k) => // subs[k] = m: item k's m pieces \htmlClass{st}{…}, one per click
+  subs[k] ? Array.from({ length: subs[k] + 1 }, (_, j) => [slide, part, k, { ...f, st: j }]) : [[slide, part, k, f]]);
+const M1 = { mean: 1 }, CEN = { mean: 1, cen: 1 }, U_1 = { mean: 1, u: 1 }, U_2 = { mean: 1, u: 2 };
+const C1 = { ...U_1, line: 1, c1: 1, proj1: 1 }, SC = { ...C1, proj: 1, sc: 2 }, D0 = { ...U_1, line: 1, proj: 1, rec: 1 }; // 2(c): x(1) − x̄ projected on u1, then all points
+const C5 = { s: 2, v: 1, c: 1 }, SVR = { r2: 1, sv: 1 }, C2R = { ...C5, r3: 1 }, C2F = { ...C2R, xc: 1, xh: 1, rest: 1 }; // (c) continued: the subtraction row, empty, then full // SVR: the second row of figure 5 shows ΣV = V S²/n
+const steps = [
+  [0, null, 0],
+  ...reveal(1, 'model', [{ m: 0 }, { m: 1 }, { m: 2 }, { m: 3 }, { m: 4 }, { m: 4 }]),
+  ...reveal(1, 'a', [{ a: 0 }, { a: 0 }, { a: 0 }], { 1: 2, 2: 1 }),
+  [1, 'a', 3, { a: 0, st: 0 }], [1, 'a', 3, { a: 0, st: 1 }], [1, 'a', 3, { a: 1, st: 2 }], // ELBO curve with "= ELBO(Q,θ)"
+  [1, 'a', 4, { a: 1, st: 0 }], [1, 'a', 4, { a: 1, st: 1 }], // R = E[R] = p(x;θ)
+  [1, 'a', 5, { a: 1, st: 0 }], [1, 'a', 5, { a: 2, st: 1 }], // touching bound with "= p(z|x;θ)"
+  [1, 'a', 6, { a: 2 }],
+  [1, 'b', 0, { b: 0 }], [1, 'b', 1, { b: 1 }], [1, 'b', 2, { b: 2 }], [1, 'b', 3, { b: 3 }], // E-step, M-step, bound: one figure step each
+  [1, 'b', 4, { b: 3, st: 0 }], [1, 'b', 4, { b: 3, st: 1 }], [1, 'b', 4, { b: 3, st: 2 }], [1, 'b', 5, { b: 3 }], // the chain, one link per click
+  ...reveal(2, 'a', [{}, M1, CEN, CEN]),
+  ...[0, 1, 2, 3, 4].map(op => [2, 'a', 4, { ...CEN, op }]),   // one outer product, one entry per click
+  [2, 'a', 5, CEN], [2, 'a', 6, CEN],
+  [2, 'b', 0, M1], [2, 'b', 1, { ...M1, det: 0 }], [2, 'b', 2, { ...M1, det: 1 }], [2, 'b', 2, { ...M1, det: 2 }], // diagonal, then off-diagonal
+  ...reveal(2, 'b', [M1, M1, M1, M1, M1, M1, U_1, U_2, U_2], { 5: 1 }).slice(3),
+  ...reveal(2, 'c', [U_1, C1, { ...C1, sc: 1 }, SC, { ...SC, rec: 'one' }, { ...SC, rec: 1 }, { ...SC, rec: 1 }, { ...SC, rec: 1 }]),
+  ...reveal(2, 'd', [D0, { ...D0, res: 1 }, { ...D0, res: 1 }, { ...D0, res: 1 }, { ...D0, res: 1, u: 2 }]),
+  [3, 'a', 0, { th: -10 }], [3, 'a', 1, { th: -10, st: 0 }], [3, 'a', 1, { th: -10, st: 1 }], [3, 'a', 1, { th: -10, curve: 1, st: 2 }], // curve with "= uᵀΣu"
+  [3, 'a', 2, { th: -10, curve: 1 }], [3, 'a', 3, { th: -10, curve: 1 }], [3, 'a', 4, { th: -10, curve: 1 }], [3, 'a', 5, { th: -10, curve: 1 }],
+  [3, 'a', 6, { th: -10, curve: 1, st: 0 }], [3, 'a', 6, { th: -10, curve: 1, st: 1 }],
+  [3, 'a', 7, { th: 45, curve: 1, eig: 1 }], // u1 and λ1 with "maximum at u = u1"
+  [3, 'b', 0, { th: -10 }], [3, 'b', 1, { th: -10, tri: 1 }],
+  [3, 'b', 2, { th: -10, tri: 1, st: 0 }], [3, 'b', 2, { th: -10, tri: 2, st: 1 }], // right-angle mark with "= 0"
+  [3, 'b', 3, { th: -10, tri: 2 }],
+  [3, 'b', 4, { th: -10, tri: 2, st: 0 }], [3, 'b', 4, { th: -10, tri: 2, st: 1 }], [3, 'b', 4, { th: -10, tri: 2, st: 2 }], [3, 'b', 4, { th: -10, tri: 2, st: 3 }],
+  [3, 'b', 5, { th: -10, curve: 2, res: 1 }], [3, 'b', 6, { th: 45, curve: 2, res: 1, vals: 1 }], // average, then u = u1
+  ...reveal(4, 'a', [{ a: 0 }, { a: 0 }]),
+  ...[1, 2, 3, 4].map(ex => [4, 'a', 2, { a: 0, ex }]),   // multiply out, one term per click
+  [4, 'a', 3, { a: 0, z: 0 }], [4, 'a', 3, { a: 0, z: 1 }], // sum term by term, then the middle terms vanish
+  [4, 'a2', 0, { a: 0 }], [4, 'a2', 1, { a: 0, st: 0 }], [4, 'a2', 1, { a: 0, st: 1 }],
+  [4, 'a2', 2, { a: 0, st: 0 }], [4, 'a2', 2, { a: 0, st: 1 }], [4, 'a2', 2, { a: 0, st: 2 }],
+  [4, 'a2', 3, { a: 1 }], [4, 'a2', 4, { a: 1 }], // x̄ drawn when u ∥ x̄ is named
+  [4, 'a2', 5, { a: 2, st: 0 }], [4, 'a2', 5, { a: 2, st: 1 }], [4, 'a2', 5, { a: 3, st: 2 }], [4, 'a2', 6, { a: 3 }],
+  ...reveal(4, 'b', [{ std: 0 }, { std: 0 }, { std: 0 }, { std: 0 }, { std: 0 }, { std: 0, u: 1, z4: 0 }], { 4: 1 }), // x_c x_cᵀ, scale, average, mm
+  [4, 'b', 5, { std: 0, u: 1, z4: 1 }],                       // then: ⇒ PCA depends on the units
+  [4, 'b2', 0, { std: 0, u: 1 }], [4, 'b2', 1, { std: 0, u: 1 }], [4, 'b2', 2, { std: 0, u: 1, st: 0 }], [4, 'b2', 2, { std: 0, u: 1, st: 1 }], // σ ×10, then the 10 cancels
+  [4, 'b2', 3, { std: 1, u: 1, nou: 1 }], // the standardized points, the same in both panels
+  [4, 'b2', 4, { std: 1, u: 1, nou: 1 }], [4, 'b2', 5, { std: 1, u: 1 }], // the matrix, then u1
+  [5, 'a', 0, {}], [5, 'a', 1, { st: 0 }], [5, 'a', 1, { st: 1 }],
+  [5, 'a', 2, { st: 0 }], [5, 'a', 2, { st: 1 }], [5, 'a', 2, { r2: 1, st: 2 }], // the Σ row once Σ = V (S²/n) Vᵀ is derived
+  [5, 'a2', 0, { r2: 1 }], [5, 'a2', 1, { r2: 1, st: 0 }], [5, 'a2', 1, { ...SVR, st: 1 }], // the row becomes ΣV = V S²/n once VᵀV = I
+  [5, 'a2', 2, { ...SVR, st: 0 }], [5, 'a2', 2, { ...SVR, lab: 1, st: 1 }], [5, 'a2', 2, { ...SVR, lab: 2, st: 2 }], // columns Σv_j, then v_j
+  [5, 'a2', 2, { ...SVR, lab: 2, tj: 2, st: 3 }], // column j coloured with "column j times s_j²/n"
+  [5, 'a2', 3, { ...SVR, lab: 2, tj: 2 }], [5, 'a2', 4, { ...SVR, lab: 2, tj: 2 }],
+  [5, 'b', 0, { r2: 1 }], // only n and the eigenpairs are needed: X_c and Σ stay empty
+  [5, 'b', 1, { r2: 1, s: 1, tS: 1, st: 0 }], [5, 'b', 1, { r2: 1, s: 2, tS: 2, st: 1 }], // s1, then s2
+  [5, 'b', 2, { r2: 1, s: 2, tS: 2, v: 1, tV: 2 }], // then V
+  ...reveal(5, 'c', [C5, C5, C5, C5], { 1: 3, 2: 1, 3: 3 }), // (i) and (ii): symbols only, the figure stays as in (b)
+  [5, 'c2', 0, C2R], [5, 'c2', 1, { ...C2R, xc: 1, st: 0 }], [5, 'c2', 1, { ...C2R, xc: 1, xh: 1, st: 1 }], // fill X_c, then X̂_c
+  [5, 'c2', 2, { ...C2F, st: 0 }], [5, 'c2', 2, { ...C2F, st: 1 }], // subtract: X_c − X̂_c filled
+  ...[0, 1, 2].map(st => [5, 'c2', 3, { ...C2F, st }]), [5, 'c2', 4, { ...C2F, st: 0 }], [5, 'c2', 4, { ...C2F, st: 1 }], // one click per "="
+];
+
+// ---------- Palette and labels ----------
+// University of Bern red, with a blue that stays distinct under colour-vision deficiency.
+// Blue is the first principal direction and what PCA keeps; red is the second and what it loses.
+const BLUE = '#1d6fa5', RED = '#d6002b', OCHRE = '#c98a00', COLS = [BLUE, RED];
+const INK = '#1f1f1f', MUTED = '#555555', HAIR = '#d6d6d6', AXIS = '#b3b3b3', GREY = '#8c8c8c';
+
+// Small TeX-like labels in SVG: $…$ is math (letters in KaTeX's math italic), _x and ^{…} are sub- and superscripts,
+// and a letter followed by a combining macron or hat gets KaTeX's accent glyph centred over it (x̄, x̂).
+const LETTER = /[A-Za-zα-ωϕ]/;
+const ACCENT = { '̄': 'ˉ', '̂': 'ˆ' };
+const ADV = { x: [0.5715, 0.0278], X: [0.8517, 0.0833, 0.25] }; // advance width and skew of a math-italic letter, in em, and how far the accent goes up (capitals)
+function tex(s, fs) {
+  let out = '', math = false, shift = 0, run = '', key = '', dx = 0;
+  const flush = () => {
+    if (!run) return;
+    const [it, size, target] = key.split('|'), dy = +(target - shift).toFixed(2);
+    shift = +target;
+    out += `<tspan${it === '1' ? ' class="mi"' : ''}${+size !== fs ? ` font-size="${size}"` : ''}${dx ? ` dx="${dx.toFixed(2)}"` : ''}${dy ? ` dy="${dy}"` : ''}>${run}</tspan>`;
+    run = ''; dx = 0;
+  };
+  const put = (ch, it, size, target) => {
+    const k = `${it ? 1 : 0}|${size}|${target}`;
+    if (k !== key) { flush(); key = k; }
+    run += ch;
+  };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '$') { math = !math; continue; }
+    if (ACCENT[s[i + 1]]) {
+      put(c, math && LETTER.test(c), fs, 0); flush(); key = '';
+      const [w, k, up = 0] = ADV[c] || [0.5, 0], r = +(up * fs).toFixed(2);
+      out += `<tspan dx="${((k - w / 2 - 0.25) * fs).toFixed(2)}"${r ? ` dy="${-r}"` : ''}>${ACCENT[s[++i]]}</tspan>`;
+      shift -= r;
+      dx = (w / 2 - k - 0.25) * fs;
+      continue;
+    }
+    if (math && (c === '_' || c === '^')) {
+      let g = s[++i];
+      if (g === '{') { const e = s.indexOf('}', i); g = s.slice(i + 1, e); i = e; }
+      for (const ch of g) put(ch, LETTER.test(ch), +(0.7 * fs).toFixed(1), +(c === '_' ? 0.22 * fs : -0.42 * fs).toFixed(1));
+    } else put(c, math && LETTER.test(c), fs, 0);
+  }
+  flush();
+  return out;
+}
+const label = (x, y, s, { fs = 24, fill = INK, anchor = 'start', rot = 0 } = {}) =>
+  `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs}" fill="${fill}" text-anchor="${anchor}"${rot ? ` transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})"` : ''}>${tex(s, fs)}</text>`;
+const num = (x, d) => x.toFixed(d).replace('-', '−');
+const f1 = v => +v.toFixed(1);
+
+// ---------- Drawing helpers ----------
+// Each figure is drawn as named layers; a layer that was not there before fades in when stepping forward.
+function paint(el, layers, fade) {
+  const prev = el._keys || new Set(), keys = new Set();
+  el.innerHTML = layers.map(([k, s]) => { keys.add(k); return `<g${fade && !prev.has(k) ? ' class="fade"' : ''}>${s}</g>`; }).join('');
+  el._keys = keys;
+}
+function mapBox(box, x0, y0, w, h, pad) { // data box → the w×h area at (x0, y0), same scale on both axes
+  const s = Math.min((w - 2 * pad) / (box[1] - box[0]), (h - 2 * pad) / (box[3] - box[2]));
+  const cx = x0 + w / 2, cy = y0 + h / 2, mx = (box[0] + box[1]) / 2, my = (box[2] + box[3]) / 2;
+  return { X: x => cx + (x - mx) * s, Y: y => cy - (y - my) * s, s, rect: [x0, y0, x0 + w, y0 + h] };
+}
+function plane(x0, x1, y0, y1, s, L, TOP) { // a coordinate grid with a line at every integer
+  const X = x => L + (x - x0) * s, Y = y => TOP + (y1 - y) * s;
+  let g = '';
+  for (let x = Math.ceil(x0); x <= x1; x++) g += `<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="${x ? HAIR : AXIS}" stroke-width="${x ? 1 : 1.6}"/>`
+    + `<text x="${X(x)}" y="${Y(y0) + 32}" text-anchor="middle" font-size="22" fill="${MUTED}">${num(x, 0)}</text>`;
+  for (let y = Math.ceil(y0); y <= y1; y++) g += `<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="${y ? HAIR : AXIS}" stroke-width="${y ? 1 : 1.6}"/>`
+    + `<text x="${X(x0) - 12}" y="${Y(y) + 8}" text-anchor="end" font-size="22" fill="${MUTED}">${num(y, 0)}</text>`;
+  return { X, Y, s, rect: [X(x0), Y(y1), X(x1), Y(y0)], grid: g };
+}
+const px = (T, p) => [T.X(p[0]), T.Y(p[1])];
+const frameRect = ([x0, y0, x1, y1]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#fff" stroke="${HAIR}" stroke-width="1.5"/>`;
+const seg = ([x1, y1, x2, y2], col, w, extra = '') =>
+  `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const dotAt = ([x, y], fill, r = 9) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
+const crossAt = ([x, y], c = INK, r = 8) => {
+  const d = `M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}`;
+  return `<path d="${d}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/>`;
+};
+function arrow([x1, y1], [x2, y2], col, w = 3, head = 14, trim = 0) { // trim: stop short of the end, e.g. at a dot
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  const tx = x2 - ux * trim, ty = y2 - uy * trim, bx = tx - ux * head, by = ty - uy * head, hw = head * 0.42;
+  return seg([x1, y1, bx + ux, by + uy], col, w, 'stroke-linecap="butt"')
+    + `<path d="M${f1(tx)} ${f1(ty)}L${f1(bx - uy * hw)} ${f1(by + ux * hw)}L${f1(bx + uy * hw)} ${f1(by - ux * hw)}Z" fill="${col}"/>`;
+}
+function clipLine([px0, py0], [dx, dy], [x0, y0, x1, y1]) { // the part of the line (px0, py0) + t (dx, dy) inside a rectangle
+  let a = -Infinity, b = Infinity;
+  [[dx, px0, x0, x1], [dy, py0, y0, y1]].forEach(([d, p, lo, hi]) => {
+    if (Math.abs(d) < 1e-12) { if (p < lo || p > hi) { a = 1; b = 0; } return; }
+    const t1 = (lo - p) / d, t2 = (hi - p) / d;
+    a = Math.max(a, Math.min(t1, t2)); b = Math.min(b, Math.max(t1, t2));
+  });
+  return [px0 + a * dx, py0 + a * dy, px0 + b * dx, py0 + b * dy];
+}
+const inset = ([x0, y0, x1, y1], m) => [x0 + m, y0 + m, x1 - m, y1 - m];
+const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+function tweener() { // eases one number to a target and re-renders on every frame
+  let raf = 0, timer = 0, cur = null;
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+  return {
+    stop,
+    go(to, animate, render) {
+      stop();
+      if (!animate || cur === null || cur === to || document.hidden) { cur = to; render(to, animate); return; }
+      const from = cur, t0 = performance.now(), dur = 750;
+      render(from, true);
+      const frame = now => {
+        const t = Math.min(1, (now - t0) / dur);
+        cur = from + (to - from) * ease(t); render(cur, false);
+        if (t < 1) raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      timer = setTimeout(() => { cancelAnimationFrame(raf); cur = to; render(to, false); }, dur + 100);
+    },
+  };
+}
+
+// ---------- Title: a point cloud, its projections on the first principal direction, and u1, u2 ----------
+(() => {
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, a = 0.5;
+  const D = Array.from({ length: 40 }, () => {
+    const r = Math.sqrt(-2 * Math.log(rnd())), t = 2 * Math.PI * rnd(), p = r * Math.cos(t), q = 0.32 * r * Math.sin(t);
+    return [Math.cos(a) * p - Math.sin(a) * q, Math.sin(a) * p + Math.cos(a) * q];
+  });
+  const m = mean(D), e = eig(cov(D)), u = e.u[0];
+  const ext = [0, 1].map(d => [Math.min(...D.map(p => p[d])), Math.max(...D.map(p => p[d]))]);
+  const T = mapBox([ext[0][0] - 0.2, ext[0][1] + 0.2, ext[1][0] - 0.2, ext[1][1] + 0.2], 0, 0, 700, 440, 8);
+  const feet = D.map(p => add(m, u, dot(u, add(p, m, -1))));
+  let s = seg(clipLine(px(T, m), [u[0], -u[1]], [0, 0, 700, 440]), BLUE, 2, 'opacity="0.5"');
+  D.forEach((p, i) => { s += seg([...px(T, p), ...px(T, feet[i])], AXIS, 1.5); });
+  feet.forEach(f => { s += dotAt(px(T, f), BLUE, 4.5); });
+  D.forEach(p => { s += dotAt(px(T, p), GREY, 8); });
+  [0, 1].forEach(j => { s += arrow(px(T, m), px(T, add(m, e.u[j], 2 * Math.sqrt(e.l[j]))), COLS[j], 4, 18); });
+  document.getElementById('fig0').innerHTML = s + crossAt(px(T, m));
+})();
+
+// ---------- Problem 1: ℓ(θ) and the ELBO on the data of Tutorial 10, Problem 4 (θ = μ₁, with μ₂ = 3) ----------
+const XS = [0, 1, 3, 4];
+const gauss = (x, m) => Math.exp(-((x - m) ** 2) / 2) / Math.sqrt(2 * Math.PI);
+const llTheta = th => sum(XS.map(x => Math.log(0.5 * gauss(x, th) + 0.5 * gauss(x, 3))));
+const postQ = th => XS.map(x => gauss(x, th) / (gauss(x, th) + gauss(x, 3)));
+const elboOf = Q => th => sum(XS.map((x, i) => Q[i] * Math.log(0.5 * gauss(x, th) / Q[i]) + (1 - Q[i]) * Math.log(0.5 * gauss(x, 3) / (1 - Q[i]))));
+const TH0 = 2.5, Q0 = postQ(TH0), TH1 = sum(XS.map((x, i) => Q0[i] * x)) / sum(Q0); // one EM step from θ = 2.5
+const elboT = elboOf(Q0), elboQ = elboOf(XS.map(() => 0.8)); // the bound for Q^(t), and for Q = 0.8 (never the posterior for θ in view: gap ≥ 0.6, so it never touches ℓ)
+const pathOf = (f, a, b, X, Y, n = 300) => {
+  let d = '';
+  for (let k = 0; k <= n; k++) { const t = a + (b - a) * k / n; d += (k ? 'L' : 'M') + f1(X(t)) + ' ' + f1(Y(f(t))); }
+  return d;
+};
+const fig1 = document.getElementById('fig1'), fig1m = document.getElementById('fig1m');
+const MU0 = [1.5, 2.5], QM = XS.map(x => gauss(x, MU0[0]) / (gauss(x, MU0[0]) + gauss(x, MU0[1]))); // a guess, and Q_i(1) for it
+const MU1 = [sum(XS.map((x, i) => QM[i] * x)) / sum(QM), sum(XS.map((x, i) => (1 - QM[i]) * x)) / sum(QM.map(q => 1 - q))]; // ≈ (1.0, 3.0)
+function drawFigM(m, fade) { // 0 the data, 1 z observed, 2 z hidden, 3 E-step: soft guesses, 4 M-step: new means
+  const XL = 50, XR = 870, B = 176, H = 118, T0 = -1.5, T1 = 5.5, X = t => XL + (t - T0) / (T1 - T0) * (XR - XL);
+  const curve = mu => { let d = ''; const a = Math.max(T0, mu - 3), b = Math.min(T1, mu + 3); for (let k = 0; k <= 120; k++) { const t = a + (b - a) * k / 120; d += (k ? 'L' : 'M') + f1(X(t)) + ' ' + f1(B - H * Math.exp(-((t - mu) ** 2) / 2)); } return d; };
+  const bump = (mu, col, dashed) => (dashed ? '' : `<path d="${curve(mu)}Z" fill="${col}" fill-opacity="0.08"/>`)
+    + `<path d="${curve(mu)}" fill="none" stroke="${col}" stroke-width="3"${dashed ? ' stroke-dasharray="8 6"' : ''}/>`;
+  const muLab = (mu, s) => label(X(mu), B - H - 14, s, { fs: 24, anchor: 'middle' });
+  const pie = (x, q) => { const cx = X(x), r = 16, a = 2 * Math.PI * q, ex = cx + r * Math.sin(a), ey = B - r * Math.cos(a);
+    return `<circle cx="${f1(cx)}" cy="${B}" r="${r}" fill="${RED}"/>`
+      + `<path d="M${f1(cx)} ${B}L${f1(cx)} ${B - r}A${r} ${r} 0 ${q > 0.5 ? 1 : 0} 1 ${f1(ex)} ${f1(ey)}Z" fill="${BLUE}"/>`
+      + `<circle cx="${f1(cx)}" cy="${B}" r="${r}" fill="none" stroke="#fff" stroke-width="1.5"/>`; };
+  const L = [['axis', seg([XL, B, XR, B], AXIS, 1.5)
+    + [-1, 0, 1, 2, 3, 4, 5].map(t => seg([X(t), B, X(t), B + 6], AXIS, 1.5) + label(X(t), B + 34, num(t, 0), { fs: 22, fill: MUTED, anchor: 'middle' })).join('')]];
+  if (m === 1) L.push(['known', bump(0.5, BLUE) + bump(3.5, RED) + muLab(0.5, '$μ_1$') + muLab(3.5, '$μ_2$')]);
+  if (m === 3) L.push(['guess', bump(MU0[0], BLUE, true) + bump(MU0[1], RED, true) + muLab(MU0[0], 'guess $μ_1$') + muLab(MU0[1], 'guess $μ_2$')]);
+  if (m >= 4) L.push(['new', bump(MU1[0], BLUE) + bump(MU1[1], RED) + muLab(MU1[0], 'new $μ_1$') + muLab(MU1[1], 'new $μ_2$')]);
+  if (m === 2) L.push(['hidden', XS.map(x => label(X(x), B - 26, '?', { fs: 28, fill: MUTED, anchor: 'middle' })).join('')]);
+  if (m >= 3) L.push(['soft', XS.map((x, i) => pie(x, QM[i])).join('')]);
+  else L.push(['pts' + m, XS.map((x, i) => dotAt([X(x), B], m === 1 ? (i < 2 ? BLUE : RED) : GREY, 11)).join('')]);
+  paint(fig1m, L, fade);
+}
+function drawFig1(v, fade) {
+  if ('m' in v) { drawFigM(v.m, fade); paint(fig1, [], fade); return; } // ℓ(θ) only from (a) on (its space stays). (a) a: 0 ℓ, 1 a bound below it, 2 the tight bound; (b) b: 0 θ(t), 1 E-step, 2 M-step, 3 ℓ at θ(t+1)
+  const XL = 70, XR = 680, TOP = 56, BOT = 300, T0 = -1.2, T1 = 3.6, V0 = -12.5, V1 = -6.3;
+  const X = t => XL + (t - T0) / (T1 - T0) * (XR - XL), Yv = y => BOT - (y - V0) / (V1 - V0) * (BOT - TOP);
+  const plot = (f, extra) => `<path d="${pathOf(t => Math.max(V0 - 0.3, f(t)), T0, T1, X, Yv, 200)}" fill="none" clip-path="url(#plot1)" ${extra}/>`;
+  const tick = (t, s) => seg([X(t), BOT - 5, X(t), BOT + 5], AXIS, 1.5) + label(X(t), BOT + 40, s, { anchor: 'middle', fill: MUTED });
+  const vline = (t, y0, y1) => seg([X(t), Yv(y0), X(t), Yv(y1)], AXIS, 1.5, 'stroke-dasharray="4 5"');
+  const pt = (t, y, open) => `<circle cx="${f1(X(t))}" cy="${f1(Yv(y))}" r="7" fill="${open ? '#fff' : INK}" stroke="${open ? INK : '#fff'}" stroke-width="${open ? 2.5 : 2}"/>`;
+  const L = [['axes', `<defs><clipPath id="plot1"><rect x="${XL}" y="${TOP}" width="${XR - XL}" height="${BOT - TOP}"/></clipPath></defs>`
+    + seg([XL, BOT, XR, BOT], AXIS, 1.5) + label(XR, BOT + 36, '$θ$', { fs: 26, anchor: 'end', fill: MUTED })
+    + label(XL, 16, 'mixture of two Gaussians, σ = 1, weights ½;  data 0, 1, 3, 4', { fs: 21, fill: MUTED })
+    + label(XL, 42, 'θ = $μ_1$,  $μ_2$ = 3 fixed', { fs: 21, fill: MUTED })]];
+  L.push(['ll', plot(llTheta, `stroke="${INK}" stroke-width="3"`) + label(X(3.1), Yv(llTheta(3.1)) - 16, '$ℓ(θ)$', { fs: 26 })]);
+  if (v.a >= 1) L.push(['half', `<g opacity="${v.a >= 2 ? 0.35 : 1}">` + plot(elboQ, `stroke="${GREY}" stroke-width="3" stroke-dasharray="9 6"`)
+    + label(X(1.9), Yv(elboQ(2)) + 64, 'ELBO$(Q, θ)$', { fs: 24, anchor: 'middle', fill: MUTED }) + '</g>']);
+  if (v.a >= 2 || v.b >= 1) L.push(['tight', plot(elboT, `stroke="${INK}" stroke-width="3" stroke-dasharray="9 6"`)
+    + label(X(0.3) - 16, Yv(elboT(0.3)) + 8, 'ELBO$(Q^{(t)}, θ)$', { fs: 26, anchor: 'end' })]);
+  if (v.a >= 2 || v.b >= 0) L.push(['t0', vline(TH0, V0, llTheta(TH0)) + tick(TH0, '$θ^{(t)}$') + pt(TH0, llTheta(TH0))
+    + (v.a >= 2 || v.b === 1 ? `<circle cx="${f1(X(TH0))}" cy="${f1(Yv(llTheta(TH0)))}" r="15" fill="none" stroke="${INK}" stroke-width="2"/>` : '')]);
+  if (v.b >= 2) L.push(['mstep', vline(TH1, V0, elboT(TH1)) + tick(TH1, '$θ^{(t+1)}$')
+    + seg([X(TH0), Yv(llTheta(TH0)), X(TH1), Yv(llTheta(TH0))], AXIS, 1.5, 'stroke-dasharray="2 5"') + pt(TH1, elboT(TH1), true)]);
+  if (v.b >= 3) L.push(['t1', seg([X(TH1), Yv(elboT(TH1)) - 9, X(TH1), Yv(llTheta(TH1)) + 9], AXIS, 1.5, 'stroke-dasharray="4 5"') + pt(TH1, llTheta(TH1))]);
+  paint(fig1, L, fade);
+}
+
+// ---------- Problem 2: the points, the mean, u1 and u2, the projections ----------
+const fig2 = document.getElementById('fig2');
+const PL1 = plane(0, 6, 0, 5, 108, 40, 14);
+function drawFig2(v, fade) {
+  const T = PL1, at = p => px(T, p), L = [['grid', PL1.grid]];
+  if (v.line) L.push(['line', seg(clipLine(at(XBAR), [U1[0], -U1[1]], T.rect), BLUE, 2.5, 'opacity="0.5"')]);
+  const perp = i => seg([...at(P[i]), ...at(XH[i])], GREY, 1.8, 'stroke-dasharray="2 6"');
+  if ((v.proj || v.proj1) && !v.res) L.push(['proj1', perp(0)]);
+  if (v.proj && !v.res) L.push(['projR', [1, 2, 3].map(perp).join('')]);
+  if (v.c1) { // x(1) − x̄ from x̄, its foot x̂(1) on the line, the right angle there
+    const f = at(XH[0]), g = at(XBAR), q = at(P[0]), k = 14;
+    const dir = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; };
+    const a = dir(f, g), b = dir(f, q), m = [(g[0] + q[0]) / 2, (g[1] + q[1]) / 2];
+    L.push(['c1', arrow(g, q, INK, 3, 14, 11) + label(m[0] + 14, m[1] + 8, '$x^{(1)}$ − $x̄$', { fs: 26 })
+      + `<path d="M${f1(f[0] + a[0] * k)} ${f1(f[1] + a[1] * k)}L${f1(f[0] + a[0] * k + b[0] * k)} ${f1(f[1] + a[1] * k + b[1] * k)}L${f1(f[0] + b[0] * k)} ${f1(f[1] + b[1] * k)}" fill="none" stroke="${INK}" stroke-width="2"/>`]);
+  }
+  if (v.sc) { // the scores: signed lengths along u1, from x̄ to the feet
+    const band = p => seg([...at(XBAR), ...at(p)], BLUE, 8, 'opacity="0.35" stroke-linecap="butt"');
+    const lab = (p, t) => { const [x, y] = at(p); return label(x + 26, y + 9, t, { fs: 26 }); };
+    const [mx, my] = at([(XBAR[0] + XH[0][0]) / 2, (XBAR[1] + XH[0][1]) / 2]); // −√2 above its band, clear of the x(1) − x̄ arrow
+    L.push(['sc1', band(XH[0]) + label(mx - 24, my - 14, '−√2', { fs: 26, anchor: 'middle' })]);
+    if (v.sc === 2) L.push(['scR', band(XH[2]) + lab(XH[2], '√2') + lab(XBAR, '0')]);
+  }
+  if (v.res) L.push(['res', P.map((p, i) => seg([...at(XH[i]), ...at(p)], RED, 3.5)).join('')]);
+  if (v.cen) L.push(['cen', P.map((p, i) => arrow(at(XBAR), at(p), INK, v.op !== undefined && !i ? 4 : 2, 13, 11)).join('')]); // x_c(1) bold while its outer product is worked out
+  if (v.u) L.push(['u1', arrow(at(XBAR), at(add(XBAR, U1)), BLUE, 4, 16) + label(at(add(XBAR, U1))[0] + 12, at(add(XBAR, U1))[1] + 24, '$u_1$', { fs: 28 })]);
+  if (v.u === 2) L.push(['u2', arrow(at(XBAR), at(add(XBAR, U2)), RED, 4, 16) + label(at(add(XBAR, U2))[0] + 12, at(add(XBAR, U2))[1] + 24, '$u_2$', { fs: 28 })]);
+  if (v.rec === 'one') { const [x, y] = at(XH[0]); L.push(['rec1', dotAt([x, y], BLUE, 8) + label(x - 24, y + 9, '$x̂^{(1)}$', { fs: 26, anchor: 'end' })]); }
+  else if (v.rec) L.push(['rec', [0, 2].map(i => {
+    const [x, y] = at(XH[i]);
+    return dotAt([x, y], BLUE, 8) + label(x - 24, y + 9, `$x̂^{(${i + 1})}$ = $x̂^{(${i + 2})}$`, { fs: 26, anchor: 'end' });
+  }).join('')]);
+  const side = [1, -1, 1, -1]; // label to the right of x(1), x(3) and to the left of x(2), x(4)
+  L.push(['pts', P.map((p, i) => {
+    const [x, y] = at(p);
+    return dotAt([x, y], GREY, 10) + label(x + side[i] * 17, y + 10, `$x^{(${i + 1})}$`, { fs: 28, anchor: side[i] > 0 ? 'start' : 'end' });
+  }).join('')]);
+  if (v.mean) { const [x, y] = at(XBAR); L.push(['mean', crossAt([x, y]) + label(x - 14, y - 16, '$x̄$', { fs: 30, anchor: 'end' })]); }
+  paint(fig2, L, fade);
+  setText2(v, fade);
+}
+// 2(a): x_c(1) x_c(1)ᵀ one entry per click, its two factors marked; 2(b): the diagonal product, then the off-diagonal one
+const OP = [['o-11', 'o-c1', 'o-r1'], ['o-12', 'o-c1', 'o-r2'], ['o-21', 'o-c2', 'o-r1'], ['o-22', 'o-c2', 'o-r2']];
+function showPiece(c, on, fade) { // a piece of a formula (\htmlClass{c}{…}) hidden or shown, with a short fade when it appears
+  const el = document.querySelector('.' + c);
+  if (!el) return;
+  const was = !el.classList.contains('off');
+  el.classList.toggle('off', !on);
+  el.classList.remove('anim');
+  if (fade && on && !was) { void el.offsetWidth; el.classList.add('anim'); }
+}
+const markPieces = (slide, H) => document.querySelectorAll(`[data-slide="${slide}"] .enclosing`)
+  .forEach(el => el.classList.toggle('hl', H.some(c => el.classList.contains(c))));
+function setText2(v, fade) {
+  const op = v.op ?? 5, det = v.det ?? 3;
+  OP.forEach(([c], k) => showPiece(c, op > k, fade));
+  showPiece('d-p1', det >= 1, fade); showPiece('d-p2', det >= 2, fade);
+  markPieces(2, [...(op >= 1 && op <= 4 ? OP[op - 1] : []), ...(det === 1 ? ['d-11', 'd-22'] : det === 2 ? ['d-12', 'd-21'] : [])]);
+}
+// 4(a): (x_c + x̄)(x_c + x̄)ᵀ multiplied out, one term per click, its two factors marked
+const EX = [['e-t1', 'e-a1', 'e-a2'], ['e-t2', 'e-a1', 'e-b2'], ['e-t3', 'e-b1', 'e-a2'], ['e-t4', 'e-b1', 'e-b2']];
+function setText4(v, fade) {
+  const ex = v.ex ?? 5;
+  EX.forEach((_, k) => showPiece('e-s' + (k + 1), ex > k, fade));
+  showPiece('z-1', (v.z ?? 1) > 0, fade); showPiece('z-2', (v.z2 ?? 1) > 0, fade); showPiece('z-3', (v.z3 ?? 1) > 0, fade); showPiece('z-4', (v.z4 ?? 1) > 0, fade);
+  markPieces(4, ex >= 1 && ex <= 4 ? EX[ex - 1] : []);
+}
+
+// ---------- Problem 3: a direction u, the scores on it, and the variance and error as u turns ----------
+const fig3 = document.getElementById('fig3');
+const R2 = [1, 34, 699, 334], T2 = mapBox([-1.7, 1.7, -1.7, 1.7], 1, 34, 698, 300, 12);
+const VAR = th => sum(C.map(c => dot([Math.cos(th * Math.PI / 180), Math.sin(th * Math.PI / 180)], c) ** 2)) / n;
+const TOTAL = sum(C.map(c => dot(c, c))) / n; // 5/2
+const G = { L: 70, R: 680, BOT: 600, s: 92 }, gx = th => G.L + (th + 90) / 180 * (G.R - G.L), gy = v => G.BOT - v * G.s;
+const curve = f => { let d = ''; for (let k = -90; k <= 90; k++) d += (k > -90 ? 'L' : 'M') + f1(gx(k)) + ' ' + f1(gy(f(k))); return d; };
+const tw2 = tweener();
+function renderFig3(v, th, fade) {
+  const r = th * Math.PI / 180, u = [Math.cos(r), Math.sin(r)], O = px(T2, [0, 0]), at = p => px(T2, p);
+  const feet = C.map(c => [dot(u, c) * u[0], dot(u, c) * u[1]]), box = inset(R2, 1);
+  const L = [];
+  if (v.tri) { // one point: x = uuᵀx + (x − uuᵀx), a right triangle
+    const O3 = [150, 316], a = [Math.cos(0.21), -Math.sin(0.21)], b = [-a[1] * -1, a[0] * -1]; // a along u, b ⟂ u (upwards)
+    const P = 350, H = 182, f = [O3[0] + a[0] * P, O3[1] + a[1] * P], x = [f[0] + b[0] * H, f[1] + b[1] * H], k = 16;
+    const ends = clipLine(O3, a, inset(R2, 1));
+    L.push(['tframe', frameRect(R2) + label(1, 24, 'One point $x$ and a unit vector $u$', { fs: 24, fill: MUTED })]);
+    L.push(['tline', seg(ends, BLUE, 2.5, 'opacity="0.45" stroke-linecap="butt"') + label(ends[2] - 14, ends[3] - 14, '$u$', { fs: 28, anchor: 'end' })
+      + dotAt(O3, INK, 5)]);
+    L.push(['tx', arrow(O3, x, INK, 3, 16) + label((O3[0] + x[0]) / 2 - 24, (O3[1] + x[1]) / 2 - 8, '$x$', { fs: 30, anchor: 'end' })]);
+    L.push(['tproj', seg([...O3, ...f], BLUE, 6, 'stroke-linecap="butt"')
+      + label((O3[0] + f[0]) / 2 + 10, (O3[1] + f[1]) / 2 + 40, '$uu^⊤x$', { fs: 28, anchor: 'middle' })]);
+    L.push(['trest', seg([...f, ...x], RED, 4, 'stroke-linecap="butt"')
+      + label((f[0] + x[0]) / 2 + 22, (f[1] + x[1]) / 2 + 10, '$x−uu^⊤x$', { fs: 28 })]);
+    if (v.tri >= 2) L.push(['tangle', `<path d="M${f1(f[0] - a[0] * k)} ${f1(f[1] - a[1] * k)}L${f1(f[0] - a[0] * k + b[0] * k)} ${f1(f[1] - a[1] * k + b[1] * k)}L${f1(f[0] + b[0] * k)} ${f1(f[1] + b[1] * k)}" fill="none" stroke="${INK}" stroke-width="2"/>`]);
+  } else {
+    L.push(['frame', frameRect(R2) + label(1, 24, 'Four centred points:  ±(0.5, 1.5),  ±(1.5, 0.5)', { fs: 24, fill: MUTED })
+      + seg([R2[0] + 1, O[1], R2[2] - 1, O[1]], AXIS, 1.5) + seg([O[0], R2[1] + 1, O[0], R2[3] - 1], AXIS, 1.5)]);
+    L.push(['uline', seg(clipLine(O, [u[0], -u[1]], box), BLUE, 2.5, 'opacity="0.45" stroke-linecap="butt"')]);
+    if (!v.res) L.push(['proj', C.map((c, i) => seg([...at(c), ...at(feet[i])], GREY, 1.8, 'stroke-dasharray="2 6"')).join('')]);
+    else L.push(['res', C.map((c, i) => seg([...at(feet[i]), ...at(c)], RED, 3.5)).join('')]);
+    const tip = at(u), nrm = [-u[1], -u[0]]; // the side of the line away from the origin's lower right
+    L.push(['u', arrow(O, tip, BLUE, 4, 16) + label(tip[0] + nrm[0] * 22, tip[1] + nrm[1] * 22 + 8, '$u$', { fs: 30, anchor: 'middle' })]);
+    L.push(['feet', feet.map(p => dotAt(at(p), BLUE, 7)).join('')]);
+    L.push(['pts', C.map(c => dotAt(at(c), GREY, 10)).join('')]);
+  }
+  if (v.curve) {
+    let ax = seg([G.L, G.BOT, G.R, G.BOT], AXIS, 1.5);
+    [1, 2].forEach(t => { ax += seg([G.L, gy(t), G.R, gy(t)], HAIR, 1); });
+    [0, 1, 2].forEach(t => { ax += label(G.L - 14, gy(t) + 8, String(t), { fs: 22, fill: MUTED, anchor: 'end' }); });
+    [-90, -45, 0, 45, 90].forEach(t => { ax += seg([gx(t), G.BOT, gx(t), G.BOT + 6], AXIS, 1.5) + label(gx(t), G.BOT + 32, `${num(t, 0)}°`, { fs: 22, fill: MUTED, anchor: 'middle' }); });
+    ax += label((G.L + G.R) / 2, G.BOT + 68, 'angle of $u$', { fs: 24, fill: MUTED, anchor: 'middle' });
+    L.push(['axes', ax]);
+    L.push(['var', `<path d="${curve(VAR)}L${G.R} ${G.BOT}L${G.L} ${G.BOT}Z" fill="${BLUE}" fill-opacity="0.1"/>`
+      + `<path d="${curve(VAR)}" fill="none" stroke="${BLUE}" stroke-width="3"/>`
+      + label(gx(22), gy(0.85), 'variance', { fs: 24, anchor: 'middle' }) + label(gx(22), gy(0.85) + 30, '$u^⊤Σu$', { fs: 24, anchor: 'middle' })]);
+    if (v.curve > 1) L.push(['err', `<path d="${curve(VAR)}L${G.R} ${gy(TOTAL)}L${G.L} ${gy(TOTAL)}Z" fill="${RED}" fill-opacity="0.08"/>`
+      + seg([G.L, gy(TOTAL), G.R, gy(TOTAL)], INK, 1.5, 'stroke-dasharray="6 5"')
+      + label(gx(-45), gy(1.62), 'reconstruction', { fs: 24, anchor: 'middle' }) + label(gx(-45), gy(1.62) + 28, 'error', { fs: 24, anchor: 'middle' })
+      + label(G.R - 6, gy(TOTAL) + 26, '5/2', { fs: 22, anchor: 'end' })]);
+    const vt = VAR(th), mk = seg([gx(th), G.BOT, gx(th), gy(vt)], BLUE, 5, 'stroke-linecap="butt"')
+      + (v.curve > 1 ? seg([gx(th), gy(vt), gx(th), gy(TOTAL)], RED, 5, 'stroke-linecap="butt"') : '') + dotAt([gx(th), gy(vt)], BLUE, 7);
+    L.push(['mark', mk]);
+    if (v.eig) L.push(['eig', [[45, '$λ_1$ = 2'], [-45, '$λ_2$ = 1/2']].map(([t, s]) =>
+      dotAt([gx(t), gy(VAR(t))], BLUE, 8) + label(gx(t), gy(VAR(t)) - 18, s, { fs: 24, anchor: 'middle' })).join('')]);
+    if (v.vals) L.push(['vals', label(gx(th) + 14, gy(vt / 2) + 8, '2', { fs: 24 }) + label(gx(th) + 14, gy((vt + TOTAL) / 2) + 8, '1/2', { fs: 24 })]);
+  }
+  paint(fig3, L, fade);
+}
+const drawFig3 = (v, fwd) => tw2.go(v.th, fwd, (th, fade) => renderFig3(v, th, fade));
+
+// ---------- Problem 4: (a) the data seen from the origin, (b) the same data in two units ----------
+const fig4 = document.getElementById('fig4');
+const PL3 = plane(-1, 6, -1, 5, 92, 44, 14);
+const MM = [SIG[0] + XBAR[0] ** 2, SIG[1] + XBAR[0] * XBAR[1], SIG[2] + XBAR[1] ** 2]; // M = Σ + x̄x̄ᵀ
+const UM = eig(MM).u[0];
+function drawFig4a(v, fade) {
+  const T = PL3, at = p => px(T, p), O = at([0, 0]), L = [['grid', T.grid]];
+  if (v.a >= 2) {
+    const s = clipLine(O, [UM[0], -UM[1]], T.rect), end = [s[2], s[3]];
+    L.push(['m', seg([...O, ...end], OCHRE, 4)]);
+  }
+  if (v.a >= 3) {
+    const s = clipLine(at(XBAR), [U1[0], -U1[1]], T.rect);
+    L.push(['u1', seg(s, BLUE, 2.5)]);
+  }
+  L.push(['pts', P.map(p => dotAt(at(p), GREY, 10)).join('')]);
+  if (v.a >= 1) { const [x, y] = at(XBAR); L.push(['xbar', arrow(O, [x, y], INK, 2.5, 15) + label(x - 12, y - 16, '$x̄$', { fs: 30, anchor: 'end' })]); }
+  const key = (y, col, s) => seg([62, y - 8, 104, y - 8], col, 4) + label(116, y, s, { fs: 24 });
+  if (v.a >= 2) L.push(['key', `<rect x="52" y="24" width="300" height="${v.a >= 3 ? 84 : 48}" fill="#fff"/>`
+    + key(56, OCHRE, 'top eigenvector of $M$') + (v.a >= 3 ? key(92, BLUE, '$u_1$') : '')]);
+  paint(fig4, L, fade);
+}
+const K3 = [1, 10], SD = [Math.sqrt(SIG[0]), Math.sqrt(SIG[2])];
+const TITLES = ['Original units', 'First feature × 10'];
+function drawFig4b(v, t, fade) { // t: 0 raw, 1 standardized
+  const L = [];
+  [0, 1].forEach(p => {
+    const y0 = 360 * p, R = [1, y0 + 38, 699, y0 + 338];
+    const Q = C.map(c => [c[0] * (K3[p] * (1 - t) + t / SD[0]), c[1] * ((1 - t) + t / SD[1])]);
+    const ex = Math.max(...Q.map(q => Math.abs(q[0]))), ey = Math.max(...Q.map(q => Math.abs(q[1])));
+    const T = mapBox([-1.45 * ex, 1.45 * ex, -1.45 * ey, 1.45 * ey], R[0], R[1], R[2] - R[0], R[3] - R[1], 14), O = px(T, [0, 0]);
+    let s = frameRect(R) + label(1, y0 + 26, TITLES[p] + (t > 0.5 ? ', standardized' : ''), { fs: 26 })
+      + seg([R[0] + 1, O[1], R[2] - 1, O[1]], AXIS, 1.5) + seg([O[0], R[1] + 1, O[0], R[3] - 1], AXIS, 1.5);
+    if (!v.nou && (p === 0 || v.u)) {
+      const u = eig(cov(Q)).u[0], d = [u[0], -u[1]], c = clipLine(O, d, inset(R, 2));
+      const e = c[2] > c[0] ? [c[2], c[3]] : [c[0], c[1]], dir = c[2] > c[0] ? d : [-d[0], -d[1]];
+      const steep = Math.abs(dir[1]) > 0.5; // steep: label to the right of the line; flat: label above it
+      const nr = steep ? [-dir[1], dir[0]] : [dir[1], -dir[0]];
+      s += seg(c, BLUE, 3, 'stroke-linecap="butt"')
+        + label(e[0] - 28 * dir[0] + 24 * nr[0], e[1] - 28 * dir[1] + 24 * nr[1] + (steep ? 10 : 0), '$u_1$', { fs: 28, anchor: steep ? 'start' : 'end' });
+    }
+    s += Q.map(q => dotAt(px(T, q), GREY, 10)).join('');
+    L.push([`panel${p}`, s]);
+  });
+  paint(fig4, L, fade);
+}
+const tw3 = tweener();
+function drawFig4(v, fwd) {
+  setText4(v, fwd);
+  if (v.a !== undefined) {
+    tw3.stop();
+    fig4.setAttribute('viewBox', '0 0 700 606');
+    drawFig4a(v, fwd);
+  } else {
+    fig4.setAttribute('viewBox', '0 0 700 700');
+    tw3.go(v.std, fwd, (t, fade) => drawFig4b(v, t, fade));
+  }
+}
+
+// ---------- Problem 5: X_c = USVᵀ and Σ = V (S²/n) Vᵀ for the data of Problem 2 ----------
+const fig5 = document.getElementById('fig5');
+const V = [[U1[0], U2[0]], [U1[1], U2[1]]];                  // columns v1 = u1, v2 = u2
+const SV = E1.l.map(l => Math.sqrt(n * l));                    // s_j = √(n λ_j)
+const UU = C.map(r => [0, 1].map(j => (r[0] * V[0][j] + r[1] * V[1][j]) / SV[j])); // U = X_c V S⁻¹
+const FRACS = [[0, '0'], [0.5, '1/2'], [2, '2'], [1.25, '5/4'], [0.75, '3/4'], [Math.SQRT1_2, 'F1/√2'], [Math.SQRT2, '√2'], [2 * Math.SQRT2, '2√2']];
+const frac = v => { const a = FRACS.find(([x]) => Math.abs(Math.abs(v) - x) < 1e-9); return a ? (v < -1e-9 ? '−' : '') + a[1] : num(v, 2); };
+const dec = v => num(v, 1);
+const CW = 64, CH = 52;
+function cell(cx, cy, s) { // a number, or a stacked fraction written F1/√2
+  const m = /^(−?)F(.+)\/(.+)$/.exec(s);
+  if (!m) return label(cx, cy + 8, s, { fs: 22, anchor: 'middle' });
+  const x = cx + (m[1] ? 7 : 0), w = 24;
+  return (m[1] ? label(x - w / 2 - 3, cy + 6, '−', { fs: 21, anchor: 'end' }) : '')
+    + label(x, cy - 6, m[2], { fs: 19, anchor: 'middle' }) + seg([x - w / 2, cy, x + w / 2, cy], INK, 1.2)
+    + label(x, cy + 19, m[3], { fs: 19, anchor: 'middle' });
+}
+function matrix(x0, y0, rows, cols, name, { val, tint, under } = {}) {
+  const w = cols * CW, h = rows * CH;
+  let s = '';
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+    const t = tint && tint(i, j);
+    s += `<rect x="${x0 + j * CW}" y="${y0 + i * CH}" width="${CW}" height="${CH}" fill="${t || '#fff'}" fill-opacity="${t ? 0.16 : 1}" stroke="${HAIR}" stroke-width="1"/>`;
+    const t2 = val ? val(i, j) : '';
+    if (t2 !== '') s += cell(x0 + (j + 0.5) * CW, y0 + (i + 0.5) * CH, t2);
+  }
+  const br = (x, k) => `<path d="M${x + 8 * k} ${y0 - 3}H${x}V${y0 + h + 3}H${x + 8 * k}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  s += br(x0 - 5, 1) + br(x0 + w + 5, -1) + label(x0 + w / 2, y0 - 14, name, { fs: 26, anchor: 'middle' });
+  if (under) s += under.map((u, j) => label(x0 + (under.length === 1 ? w / 2 : (j + 0.5) * CW), y0 + h + 32, u, { fs: 22, fill: MUTED, anchor: 'middle' })).join('');
+  return s;
+}
+const XHC = Y.map(y => [y * U1[0], y * U1[1]]); // the centred reconstructions, rows of X̂_c = s1 a1 v1ᵀ
+function drawFig5(v, fade) {
+  // known: X_c, Σ   s: how many s_j (and λ_j in S²/n) are filled   v: V filled   (U is never computed, so never filled)
+  // tU, tS, tV: how many columns a_j / entries s_j / vectors v_j are coloured   r3, xc, xh, rest: the (c) subtraction row
+  const X1 = 44, EQ = 198, X2 = 224, X3 = 382, X4 = 540, R1 = 48, R2 = 348, R3 = 364;
+  fig5.setAttribute('viewBox', `0 0 700 ${v.c ? 600 : 490}`);
+  const tj = (j, n) => (j < (n || 0) ? COLS[j] : null);
+  const sv = (vals, i, j) => (i === j ? (i < v.s ? frac(vals[i]) : '') : '0');
+  const L = [['row1',
+    matrix(X1, R1, 4, 2, '$X_c$', { val: v.known && ((i, j) => dec(C[i][j])), under: ['$n×d$'] })
+    + label(EQ, R1 + 2 * CH + 10, '=', { fs: 30, anchor: 'middle' })
+    + matrix(X2, R1, 4, 2, '$U$', { tint: (i, j) => tj(j, v.tU), under: v.c ? ['$a_1$', '$a_2$'] : ['$n×d$'] })
+    + matrix(X3, R1, 2, 2, '$S$', { val: v.s && ((i, j) => sv(SV, i, j)), tint: (i, j) => (i === j ? tj(j, v.tS) : null), under: ['$d×d$'] })
+    + matrix(X4, R1, 2, 2, '$V^⊤$', { val: v.v && ((i, j) => frac(V[j][i])), tint: (i, j) => tj(i, v.tV), under: ['$d×d$'] })]];
+  if (v.r2 && v.sv) L.push(['row2sv', // (a) continued: ΣV = V S²/n; lab: columns named   tj: column j coloured on both sides
+    matrix(X1, R2, 2, 2, '$ΣV$', { tint: (i, j) => tj(j, v.tj), under: v.lab >= 1 && ['$Σv_1$', '$Σv_2$'] })
+    + label(EQ, R2 + CH + 10, '=', { fs: 30, anchor: 'middle' })
+    + matrix(X2, R2, 2, 2, '$V$', { tint: (i, j) => tj(j, v.tj), under: v.lab >= 2 && ['$v_1$', '$v_2$'] })
+    + matrix(X3, R2, 2, 2, '$S^2/n$', { tint: (i, j) => (i === j ? tj(j, v.tj) : null) })]);
+  else if (v.r2 && !v.c) L.push(['row2',
+    matrix(X1, R2, 2, 2, '$Σ$', { val: v.known && ((i, j) => frac(SIG[i + j])) })
+    + label(EQ, R2 + CH + 10, '=', { fs: 30, anchor: 'middle' })
+    + matrix(X2, R2, 2, 2, '$V$', { val: v.v && ((i, j) => frac(V[i][j])), tint: (i, j) => tj(j, v.tV), under: v.tV && ['$v_1$', '$v_2$'] })
+    + matrix(X3, R2, 2, 2, '$S^2/n$', { val: v.s && ((i, j) => sv(E1.l, i, j)), tint: (i, j) => (i === j ? tj(j, v.tS) : null) })
+    + matrix(X4, R2, 2, 2, '$V^⊤$', { val: v.v && ((i, j) => frac(V[j][i])), tint: (i, j) => tj(i, v.tV) })]);
+  if (v.r3) L.push(['row3', // (c) continued: X_c − X̂_c = residuals; xc, xh: the data filled in   rest: the difference
+    matrix(X1, R3, 4, 2, '$X_c$', { val: v.xc && ((i, j) => dec(C[i][j])) })
+    + label(EQ, R3 + 2 * CH + 10, '−', { fs: 30, anchor: 'middle' })
+    + matrix(X2, R3, 4, 2, '$X̂_c$', { val: v.xh && ((i, j) => num(XHC[i][j], 0)) })
+    + label(X2 + 2 * CW + 26, R3 + 2 * CH + 10, '=', { fs: 30, anchor: 'middle' })
+    + matrix(X2 + 2 * CW + 52, R3, 4, 2, '$X_c−X̂_c$', { val: v.rest && ((i, j) => dec(C[i][j] - XHC[i][j])) })]);
+  paint(fig5, L, fade);
+}
+
+// ---------- Contents panel ----------
+const toc = document.getElementById('toc'), panel = document.getElementById('toc-panel');
+const firstStep = (slide, part) => steps.findIndex(s => s[0] === slide && (!part || s[1] === part));
+const link = (label, slide, part) => `<a data-slide="${slide}"${part ? ` data-part="${part}"` : ''}>${label}</a>`;
+panel.innerHTML = link('Start', 0) + '<span></span>' + [...document.querySelectorAll('.slide')].slice(1).map(sl => {
+  const k = +sl.dataset.slide;
+  const parts = [...sl.querySelectorAll('.part')].map(p => link(p.dataset.label || `(${p.dataset.part})`, k, p.dataset.part)).join('');
+  return link(sl.querySelector('h1').textContent, k) + `<span class="parts">${parts}</span>`;
+}).join('');
+const openToc = on => toc.classList.toggle('open', on);
+const tocBtn = document.getElementById('toc-btn');
+tocBtn.addEventListener('mouseenter', () => openToc(true));
+tocBtn.addEventListener('click', () => { openToc(true); tocBtn.blur(); });
+toc.addEventListener('mouseleave', () => openToc(false));
+document.addEventListener('click', e => { if (!toc.contains(e.target)) openToc(false); });
+panel.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a) { go(firstStep(+a.dataset.slide, a.dataset.part)); openToc(false); }
+});
+
+// ---------- Navigation ----------
+// › / Space / → : next      ‹ / ← : back      0–4 : jump to a problem      F : fullscreen      (presenter tools below: ? lists them)
+let cur = 0;
+function go(k) {
+  const next = Math.max(0, Math.min(steps.length - 1, k));
+  const forward = next === cur + 1 && steps[cur][0] === steps[next][0]; // animate only one step forward within a slide
+  cur = next;
+  const [slide, part, shown, fig] = steps[cur];
+  document.querySelectorAll('.slide').forEach(sl => {
+    const on = +sl.dataset.slide === slide;
+    sl.classList.toggle('current', on);
+    if (!on) return;
+    sl.querySelectorAll('.side[data-parts]').forEach(el => el.classList.toggle('current', el.dataset.parts.split(' ').includes(part)));
+    sl.querySelectorAll('.part').forEach(el => {
+      const here = el.dataset.part === part;
+      el.classList.toggle('current', here);
+      if (here) el.querySelectorAll('.item').forEach((it, j) => {
+        it.classList.toggle('shown', j < shown);
+        // the newest item shows its first fig.st pieces \htmlClass{st}{…}; a piece \htmlClass{stx}{…} goes with the st before it
+        const n = j === shown - 1 ? (fig?.st ?? 99) : 99;
+        let m = -1;
+        it.querySelectorAll('.enclosing.st, .enclosing.stx').forEach(pc => {
+          if (pc.classList.contains('st')) m++;
+          const on = m < n, was = !pc.classList.contains('off');
+          pc.classList.toggle('off', !on);
+          pc.classList.remove('anim');
+          if (forward && on && !was) { void pc.offsetWidth; pc.classList.add('anim'); }
+        });
+      });
+    });
+  });
+  panel.querySelectorAll('a').forEach(a => a.classList.toggle('here',
+    +a.dataset.slide === slide && (!a.dataset.part || a.dataset.part === part)));
+  document.getElementById('bar').style.width = (100 * cur / (steps.length - 1)) + '%';
+  if (fig) ({ 1: drawFig1, 2: drawFig2, 3: drawFig3, 4: drawFig4, 5: drawFig5 })[slide](fig, forward);
+}
+document.getElementById('next').onclick = e => { go(cur + 1); e.target.blur(); };
+document.getElementById('prev').onclick = e => { go(cur - 1); e.target.blur(); };
+// full screen: F, or the button next to ‹ ›, whose corners point in once the deck is full screen
+const fsBtn = document.getElementById('fs');
+const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+const fsIcon = () => {
+  const d = document.fullscreenElement ? 'M6 1v5H1M17 6h-5V1M12 17v-5h5M1 12h5v5' : 'M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5';
+  fsBtn.innerHTML = `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  fsBtn.title = document.fullscreenElement ? 'Leave full screen (F)' : 'Full screen (F)';
+};
+fsIcon();
+fsBtn.hidden = !document.documentElement.requestFullscreen;
+fsBtn.onclick = () => { toggleFs(); fsBtn.blur(); };
+document.addEventListener('fullscreenchange', fsIcon);
+document.addEventListener('keydown', e => {
+  if ([' ', 'ArrowRight', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (/^[0-5]$/.test(e.key)) go(steps.findIndex(s => s[0] === +e.key));
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+
+// ---------- Presenter tools ----------
+// hold ⌘/Ctrl: what expands      ⌘-click: open / close the full working      ⌥-click: a ring that fades
+// drag: a box (click it to remove)      J / K: previous / next colour
+// D: pen      L: laser pointer      C: clear      ?: these keys      mouse on the middle of the right edge: a panel with the same tools
+(() => {
+  const COLORS = [['#c98a00', 'ochre'], ['#d6002b', 'red'], ['#1d6fa5', 'blue'], ['#2e8540', 'green'], ['#1f1f1f', 'black']];
+  let ci = 0, mx = -40, my = -40;
+  const col = () => COLORS[ci][0];
+  const root = document.documentElement, on = m => root.classList.contains(m);
+  const marks = document.createElement('div'); marks.id = 'marks'; marks.innerHTML = '<svg></svg>';
+  const ink = marks.querySelector('svg');
+  const laser = document.createElement('div'); laser.id = 'laser';
+  const help = document.createElement('div'); help.id = 'tools-help';
+  help.innerHTML = '<b>hold ⌘</b>what expands<br><b>⌘-click</b>open / close it<br><b>⌥-click</b>highlight<br><b>drag</b>box (click it to remove)<br><b>J / K</b>previous / next colour<br>'
+    + '<b>D</b>pen on / off<br><b>L</b>laser on / off<br><b>C</b>clear<br><b>F</b>full screen<br><b>right edge</b>panel with these tools';
+  const edge = document.createElement('div'); edge.id = 'tools-edge';
+  const panel = document.createElement('div'); panel.id = 'tools-panel';
+  const icon = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  panel.innerHTML = COLORS.map(([c, name], i) => `<button class="sw" data-i="${i}" style="--mc:${c}" title="${name} (J / K)" aria-label="${name}"></button>`).join('')
+    + '<hr>'
+    + `<button class="tg" data-mode="pen" title="pen (D)" aria-label="pen">${icon('<path d="M3 15l1-4 8-8 3 3-8 8-4 1z"/><path d="M10 5l3 3"/>')}</button>`
+    + `<button class="tg" data-mode="laser" title="laser (L)" aria-label="laser">${icon('<circle cx="9" cy="9" r="3" fill="currentColor"/><circle cx="9" cy="9" r="6.5"/>')}</button>`
+    + `<button data-clear title="clear (C)" aria-label="clear">${icon('<path d="M4 4l10 10M14 4L4 14"/>')}</button>`;
+  const now = document.createElement('div'); now.id = 'mark-now';
+  const card = document.createElement('div'); card.id = 'more-card';
+  document.body.append(marks, laser, help, now, edge, panel, card);
+  let moreAt = null; // the phrase whose card is open
+  const closeMore = () => { card.classList.remove('on'); moreAt?.classList.remove('open'); moreAt = null; };
+  const openMore = el => { // the card goes under the phrase, or above it if there is no room below
+    const id = el.dataset.more || [...el.classList].find(c => c.startsWith('more-'))?.slice(5); // inside a formula: \htmlClass{more more-id}
+    const body = document.querySelector(`#more-store [data-more="${id}"]`);
+    if (!body) return;
+    closeMore();
+    card.replaceChildren(...[...body.childNodes].map(c => c.cloneNode(true)));
+    card.style.fontSize = getComputedStyle(el).fontSize;
+    card.classList.add('on'); el.classList.add('open'); moreAt = el;
+    const r = el.getBoundingClientRect(), it = (el.closest('.item') || el).getBoundingClientRect(); // below the whole line, so its result stays visible
+    const w = card.offsetWidth, h = card.offsetHeight, pad = 12;
+    let top = it.bottom + 10;
+    if (top + h > innerHeight - pad) top = Math.max(pad, it.top - h - 10);
+    card.style.left = Math.max(pad, Math.min(r.left, innerWidth - w - pad)) + 'px';
+    card.style.top = top + 'px';
+  };
+  const setCmd = v => root.classList.toggle('cmd', v);
+  addEventListener('keydown', e => { if (e.key === 'Meta' || e.key === 'Control') setCmd(true); });
+  addEventListener('keyup', e => { if (e.key === 'Meta' || e.key === 'Control') setCmd(false); });
+  addEventListener('blur', () => setCmd(false));
+  const sync = () => {
+    panel.querySelectorAll('.sw').forEach(b => b.classList.toggle('cur', +b.dataset.i === ci));
+    panel.querySelectorAll('.tg').forEach(b => b.classList.toggle('on', on(b.dataset.mode)));
+  };
+  let nowT = 0;
+  const setColor = i => { // the new colour shows for a moment next to the cursor
+    ci = (i + COLORS.length) % COLORS.length; sync();
+    Object.assign(now.style, { left: mx + 'px', top: my + 'px', background: col() });
+    now.classList.add('on'); clearTimeout(nowT); nowT = setTimeout(() => now.classList.remove('on'), 700);
+  };
+  const toggle = m => { root.classList.toggle(m); sync(); };
+  const openPanel = o => panel.classList.toggle('open', o);
+  edge.addEventListener('mouseenter', () => openPanel(true));
+  edge.addEventListener('mouseleave', e => { if (!panel.contains(e.relatedTarget)) openPanel(false); });
+  panel.addEventListener('mouseleave', e => { if (e.relatedTarget !== edge) openPanel(false); });
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.i != null) setColor(+b.dataset.i);
+    else if (b.dataset.mode) toggle(b.dataset.mode);
+    else clear();
+    b.blur();
+  });
+  sync();
+  const clear = () => { marks.querySelectorAll('.mark-box, .mark-spot').forEach(el => el.remove()); ink.replaceChildren(); };
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button, a, #toc, .nav, #tools-help, #tools-panel, #tools-edge, #more-card')) return;
+    if (e.target.classList.contains('mark-box')) { e.target.remove(); e.preventDefault(); return; }
+    if (e.metaKey || e.ctrlKey) { // open or close the full working of the phrase under the mouse
+      const m = e.target.closest('.more');
+      if (m) { if (m === moreAt) closeMore(); else openMore(m); }
+      e.preventDefault(); return;
+    }
+    if (moreAt) closeMore(); // a plain click elsewhere closes the card
+    if (e.altKey) { // a ring around what you point at, gone after a moment
+      const r = document.createElement('div'); r.className = 'mark-spot'; r.style.setProperty('--mc', col());
+      r.style.left = e.pageX + 'px'; r.style.top = e.pageY + 'px';
+      r.addEventListener('animationend', () => r.remove());
+      marks.append(r); e.preventDefault(); return;
+    }
+    drag = { x: e.pageX, y: e.pageY, el: null, pts: [[e.pageX, e.pageY]] };
+    if (on('pen')) {
+      drag.el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      drag.el.setAttribute('stroke', col());
+      ink.append(drag.el); root.classList.add('marking'); e.preventDefault();
+    }
+  });
+  document.addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY; laser.style.left = mx + 'px'; laser.style.top = my + 'px';
+    setCmd(e.metaKey || e.ctrlKey);
+    if (!drag) return;
+    if (on('pen')) {
+      drag.pts.push([e.pageX, e.pageY]);
+      drag.el.setAttribute('d', 'M' + drag.pts.map(q => q.join(' ')).join('L'));
+      return;
+    }
+    const w = e.pageX - drag.x, h = e.pageY - drag.y;
+    if (!drag.el) { // a box once the mouse has moved a little, so a plain click stays a click
+      if (Math.hypot(w, h) < 8) return;
+      drag.el = document.createElement('div'); drag.el.className = 'mark-box'; drag.el.style.setProperty('--mc', col());
+      marks.append(drag.el); root.classList.add('marking');
+    }
+    getSelection().removeAllRanges();
+    Object.assign(drag.el.style, { left: Math.min(e.pageX, drag.x) + 'px', top: Math.min(e.pageY, drag.y) + 'px', width: Math.abs(w) + 'px', height: Math.abs(h) + 'px' });
+  });
+  addEventListener('pointerup', () => { drag = null; root.classList.remove('marking'); });
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'd') toggle('pen');
+    else if (k === 'l') toggle('laser');
+    else if (k === 'j') setColor(ci - 1);
+    else if (k === 'k') setColor(ci + 1);
+    else if (k === 'escape') { if (moreAt) closeMore(); else clear(); }
+    else if (k === 'c') clear();
+    else if (k === '?') help.classList.toggle('on');
+  });
+  const go0 = go; // marks belong to the slide they were made on
+  go = k => { const sl = steps[cur][0]; go0(k); closeMore(); if (steps[cur][0] !== sl) clear(); };
+})();
+
+go(0);
+
+// One text size per slide, the largest at which every step of the slide fits the screen:
+// nothing moves between clicks, nothing falls off the bottom or the side. Phones scroll instead.
+function fitSlides() {
+  const slides = [...document.querySelectorAll('.slide')], keep = cur;
+  if (innerWidth <= 900) { slides.forEach(sl => sl.style.removeProperty('--fit')); return; }
+  const over = sl => { // > 1: the slide does not fit
+    const top = sl.getBoundingClientRect().top, room = 0.97 * innerHeight - top;
+    let r = 0;
+    for (const el of [sl, ...sl.children])
+      r = Math.max(r, (el.getBoundingClientRect().top - top + el.scrollHeight) / room, el.scrollWidth / Math.max(1, el.clientWidth));
+    return r;
+  };
+  slides.forEach(sl => {
+    const n = +sl.dataset.slide, ks = steps.map((st, k) => st[0] === n ? k : -1).filter(k => k >= 0);
+    let f = 1;
+    sl.style.setProperty('--fit', 1);
+    for (let it = 0; it < 10 && ks.length; it++) {
+      let worst = 0;
+      for (const k of ks) { cur = k; go(k); worst = Math.max(worst, over(sl)); }
+      if (worst <= 1.002) break;
+      f *= 0.99 / worst;
+      sl.style.setProperty('--fit', f.toFixed(4));
+    }
+  });
+  cur = keep; go(keep);
+}
+let fitTimer;
+const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlides, 150); };
+window.addEventListener('resize', refit);
+
+window.addEventListener('DOMContentLoaded', () => {
+  // keep a comma or full stop on the same line as the inline math before it
+  document.querySelectorAll('.item, .q, .setup').forEach(el => {
+    el.innerHTML = el.innerHTML.replace(/(\$[^$]+\$)([.,;:)]+)/g, '<span class="nw">$1$2</span>');
+  });
+  if (window.renderMathInElement) renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+    trust: ctx => ctx.command === '\\htmlClass', strict: code => (code === 'htmlExtension' ? 'ignore' : 'warn'),
+    macros: { // \by{fact}: an = sign with [fact] above it, the fact the step uses (\byle, \byge for ≤ and ≥)
+      '\\by': '\\overset{\\htmlClass{why}{[\\,#1\\,]}}{=}',
+      '\\byle': '\\overset{\\htmlClass{why}{[\\,#1\\,]}}{\\le}',
+      '\\byge': '\\overset{\\htmlClass{why}{[\\,#1\\,]}}{\\ge}',
+    },
+  });
+  if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
+  refit();
+});
+</script>
+</body>
+</html>
