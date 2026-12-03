@@ -224,7 +224,7 @@
 <section id="e4">
   <div class="where">Problem 4</div>
   <h2>4. Exploration</h2>
-  <p class="lead">The corridor again. Each episode starts in cell 1 and makes 10 moves, Q-learning uses $\alpha=\gamma=\tfrac12$, and ties go to the left, as in Problem 4(b).
+  <p class="lead">The corridor again. Each episode starts in cell 1 and makes 10 moves, Q-learning uses $\alpha=\gamma=\tfrac12$, and ties go to the left, as in Problem 4(a).
     With $\epsilon=1/k$ the agent explores less in every episode $k$.</p>
   <div class="toolbar">
     <div class="grp"><span class="lbl">$\epsilon$</span>
@@ -706,7 +706,7 @@ const E2 = (() => {
     { t: 'At move 1, the first move $1\\to2$.', ok: false,
       fb: 'Then $V(2)$ was still $0$, so $\\delta=0+\\tfrac12\\cdot0-0=0$ and nothing changes.' },
     { t: 'At move 5, the next visit of cell 1.', ok: true,
-      fb: 'By then $V(2)=\\tfrac52$, so $\\delta=\\tfrac54$ and $V(1)=\\tfrac58$ with $\\alpha=\\tfrac12$ (Problem 2(c)). The reward travels back by one cell per visit.' },
+      fb: 'By then $V(2)=\\tfrac52$, so $\\delta=\\tfrac54$ and $V(1)=\\tfrac58$ with $\\alpha=\\tfrac12$ (Problem 2(b)). The reward travels back by one cell per visit.' },
     { t: 'Only once $V(2)$ has reached $10$.', ok: false,
       fb: 'TD does not wait: every visit moves $V(1)$ towards $0+\\tfrac12V(2)$ with the current $V(2)$.' },
   ]);
@@ -902,7 +902,7 @@ const E4 = (() => {
 
   check('q4', 'Choose $\\epsilon=0$. Which value does $Q(1,\\text{left})$ approach?', [
     { t: '$4=\\frac{2}{1-\\gamma}$.', ok: true,
-      fb: 'The agent collects $2$ forever and never tries right in cell 1, so $Q(1,\\text{right})$ stays $0$ and the target is $2+\\tfrac12Q(1,\\text{left})$ (Problem 4(b)).' },
+      fb: 'The agent collects $2$ forever and never tries right in cell 1, so $Q(1,\\text{right})$ stays $0$ and the target is $2+\\tfrac12Q(1,\\text{left})$ (Problem 4(a)).' },
     { t: '$\\tfrac92=Q^*(1,\\text{left})$.', ok: false,
       fb: '$Q^*(1,\\text{left})$ assumes that the agent then acts optimally and moves right. The greedy agent never finds out that right is better.' },
     { t: '$5$, the best value in cell 1.', ok: false,
@@ -2015,7 +2015,7 @@ const E5 = (() => {
     { t: 'Every run learns as well as with $\\epsilon=0.1$, because Q-learning is off-policy.', ok: false,
       fb: 'Off-policy means it can learn from any behaviour, but only about the actions that behaviour tries. Some runs stay at one or two pots for good, while with $\\epsilon=0.1$ nearly every run reaches about $5.5$.' },
     { t: 'Some runs do well, others get stuck for good: the bear repeats what once paid off and never tries the rest.', ok: true,
-      fb: 'An action that once paid off keeps the largest $Q$, so the greedy agent never tries the others in that state, just as $Q(1,\\text{right})$ stays $0$ in Problem 4(b). With $\\epsilon>0$ every action keeps being tried, and a bad start gets corrected.' },
+      fb: 'An action that once paid off keeps the largest $Q$, so the greedy agent never tries the others in that state, just as $Q(1,\\text{right})$ stays $0$ in Problem 4(a). With $\\epsilon>0$ every action keeps being tried, and a bad start gets corrected.' },
     { t: 'It never collects anything, because all $Q$ start at $0$.', ok: false,
       fb: 'Ties are broken at random, so at first the bear wanders about and soon finds a pot. The trouble starts after that.' },
   ]);
