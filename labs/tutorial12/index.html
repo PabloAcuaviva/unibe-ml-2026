@@ -279,7 +279,7 @@
       <div class="seg" id="slip5" role="group" aria-label="Slip probability">
         <button data-k="0" aria-pressed="true">0</button><button data-k="0.2" aria-pressed="false">0.2</button><button data-k="0.5" aria-pressed="false">0.5</button>
       </div></div>
-    <div class="grp"><button id="walk5" class="primary">Release the bear</button><button id="crowd5">100 bears</button></div>
+    <div class="grp"><button id="walk5" class="primary">Release the bear</button></div>
     <div class="read"><span id="l5v" class="num"></span></div>
   </div>
   <div class="views wide">
@@ -1132,24 +1132,16 @@ const E5 = (() => {
     const o = outcome(path), m = path.length - 1;
     $('#l5v').textContent = o === 'honey' ? `the honey after ${m} moves` : o === 'water' ? `into the Aare after ${m} moves` : `no honey after ${m} moves`;
   }
-  function crowd() {
-    bar.stop(); clearWalk();
-    const V = st.Vs[st.k], res = { honey: 0, water: 0, lost: 0 };
-    let s = '';
-    for (let n = 0; n < 100; n++) { const path = walkPath(V); res[outcome(path)]++; s += trail(path, 0.08, 3); }
-    $('#t5').innerHTML = s;
-    $('#l5v').textContent = `100 bears: ${res.honey} reach the honey, ${res.water} fall in` + (res.lost ? `, ${res.lost} still walking` : '');
-  }
 
   // ---------- Controls ----------
   main.innerHTML = '<g id="m5"></g><g id="t5"></g><g id="b5"></g><g id="h5"></g>';
   const show = k => { st.k = k; clearWalk(); draw(); chart(); };
   const bar = stepper($('#s5'), { go: show, text: s => `<span class="mi">k</span> = ${s} of ${st.Vs.length - 1}`, wait: s => (s < 6 ? 450 : s < 60 ? 130 : 40), name: 'Sweeps' });
-  function load(toEnd) { // recompute; stay at the last sweep if we were there
-    toEnd = toEnd || (st.Vs.length > 1 && bar.s >= st.Vs.length - 1);
+  function load(fromStart) { // recompute; start at k = 0, or stay at the last sweep if we were there
+    const toEnd = st.Vs.length > 1 && bar.s >= st.Vs.length - 1;
     run();
     const K = st.Vs.length - 1;
-    bar.reset(K, toEnd ? K : Math.min(bar.s, K));
+    bar.reset(K, fromStart ? 0 : toEnd ? K : Math.min(bar.s, K));
     show(bar.s);
   }
   function cellAt(e) {
@@ -1182,7 +1174,6 @@ const E5 = (() => {
   segGroup('slip5', k => { st.p = +k; load(); });
   slider('g5r', '#g5v', g => { st.g = g; load(); });
   $('#walk5').addEventListener('click', release);
-  $('#crowd5').addEventListener('click', crowd);
   $('#maze5 [data-k="lab"]').title = 'Click again for a new labyrinth';
   setRows(PRESET.unibe); load(true);
 
@@ -1198,7 +1189,7 @@ const E5 = (() => {
     { t: 'Value iteration has not finished yet.', ok: false,
       fb: 'Go to the last sweep: the arrows still lead to the wide bridge.' },
     { t: 'On the narrow bridge a slip drops the bear into the Aare; four more moves cost only a factor $\\gamma^4$.', ok: true,
-      fb: 'With $p=0.2$, each of the three moves along the narrow bridge falls in with probability $0.2$, so the bear crosses dry with probability $0.8^3\\approx0.51$ and otherwise gets $-10$. The detour only multiplies the value by $\\gamma^4\\approx0.81$. As in Problem 2(d), slipping changes the best action. Release 100 bears with each slip to see both routes.' },
+      fb: 'With $p=0.2$, each of the three moves along the narrow bridge falls in with probability $0.2$, so the bear crosses dry with probability $0.8^3\\approx0.51$ and otherwise gets $-10$. The detour only multiplies the value by $\\gamma^4\\approx0.81$. As in Problem 2(d), slipping changes the best action. Release the bear with each slip to see both routes.' },
     { t: 'With slip, the wide bridge is the shorter way.', ok: false,
       fb: 'Count the cells: through the middle of the wide bridge it is four moves longer, whatever $p$ is. What changes is the risk.' },
   ]);
