@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning · Tutorial 12</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23fff'/><rect x='5' y='24' width='18' height='18' fill='none' stroke='%231f1f1f' stroke-width='3'/><rect x='23' y='24' width='18' height='18' fill='none' stroke='%231f1f1f' stroke-width='3'/><rect x='41' y='24' width='18' height='18' fill='none' stroke='%231f1f1f' stroke-width='3'/><path d='M14 52H50' stroke='%231d6fa5' stroke-width='4'/><path d='M50 52l-8-5v10z' fill='%231d6fa5'/></svg>">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  :root { --ink: #1f1f1f; --muted: #666; --red: #d6002b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body {
+    color: var(--ink);
+    font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif;
+    font-size: clamp(16px, min(1.55vw, 2.6vh), 32px);
+    line-height: 1.4;
+  }
+  main { height: 100%; padding: 5vh 4vw; }
+
+  /* One slide per problem */
+  .slide { display: none; height: 100%; font-size: calc(var(--fit, 1) * 1em); }
+  .slide.current.split { display: grid; grid-template-columns: minmax(min-content, 40fr) minmax(0, 60fr); gap: 4vw; }
+  .slide.current.split > :last-child { min-width: 0; }
+  .slide svg[id^=fig] { width: calc(100% * var(--fit, 1)); margin-left: auto; margin-right: auto; } /* the figures shrink with the text */
+  .slide.current.title { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; padding: 0 2vw; }
+  .title .rule { width: 2.6em; height: 4px; background: var(--red); margin-bottom: 1.4em; }
+  .title h1 { font-size: 2em; line-height: 1.25; margin: 0.4em 0 0.7em; }
+  .title .sub { color: var(--muted); }
+
+  .where { color: var(--muted); font-size: 0.7em; }
+  h1 { font-size: 1.25em; margin: 0.15em 0 0.5em; }
+  .setup { margin-bottom: 1.2em; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; }
+  svg .mi { font-family: KaTeX_Math; font-style: italic; }
+  svg .fade { animation: fade 0.45s ease both; }
+
+  .part { display: none; }
+  .part.current { display: block; }
+  .q { margin-bottom: 0.8em; }
+  .item { display: none; margin-bottom: 0.4em; }
+  .item.shown { display: block; animation: fade 0.35s ease both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .katex { font-size: 1.1em; }
+  .katex-display { margin: 0.18em 0; }
+  .nw { white-space: nowrap; }
+  .qi { display: block; margin-top: 0.45em; } /* one task per line: (i), (ii), … */
+  .hint { display: block; margin-top: 0.35em; color: var(--muted); } /* the hint on its own line, under the task */
+  .katex .enclosing { border-radius: 0.2em; transition: background-color 0.3s, box-shadow 0.3s; }
+  .katex .enclosing.hl { background: #e4e4e4; box-shadow: 0 0 0 0.14em #e4e4e4; }
+  .katex .enclosing.off { visibility: hidden; }
+  .katex .enclosing.anim { animation: fade 0.35s ease both; }
+  /* hold ⌘ (Ctrl): the phrases that expand get a grey box and a +; ⌘-click opens the full working in a card */
+  .more { position: relative; z-index: 1; border-radius: 0.2em; transition: background-color 0.2s, box-shadow 0.2s; }
+  html.cmd .more, .more.open { background: #e6e6e6; box-shadow: 0 0 0 0.16em #e6e6e6; cursor: pointer; }
+  html.cmd .more::after { content: '+'; position: absolute; top: -1.05em; right: -1.1em; width: 1.3em; height: 1.3em; border-radius: 50%;
+    background: #555; color: #fff; font: 600 0.72em/1.3em system-ui, sans-serif; text-align: center; }
+  #more-card { position: fixed; z-index: 40; display: none; width: max-content; max-width: calc(100vw - 24px); background: #fff;
+    border: 1px solid #d6d6d6; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14); padding: 0.45em 1.1em 0.55em; line-height: 1.4; }
+  #more-card.on { display: block; animation: fade 0.2s ease both; }
+  #more-card .katex-display { margin: 0.3em 0; }
+  .recall { background: #f4f4f4; border-radius: 8px; padding: 0.1em 0.8em 0.35em; margin: 0.3em 0 0.5em; }
+  .recall .src { display: block; padding-top: 0.45em; font-size: 0.8em; color: #6b6b6b; }
+  .recall .katex-display { margin-top: 0.25em; }
+
+  .progress { position: fixed; left: 0; bottom: 0; height: 3px; width: 100%; background: #e5e5e5; }
+  .progress div { height: 100%; width: 0; background: var(--red); transition: width 0.25s; }
+  .nav { position: fixed; bottom: 8px; right: 12px; display: flex; gap: 6px; opacity: 0.3; }
+  .nav:hover { opacity: 1; }
+  .nav button { font: inherit; font-size: 0.7em; padding: 0.1em 0.7em; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+  .nav #fs { display: grid; place-items: center; padding: 0 0.55em; }
+  .nav #fs svg { width: 0.95em; height: 0.95em; }
+
+  /* Contents panel: hover the top-left corner */
+  #toc { position: fixed; top: 0; left: 0; z-index: 5; }
+  #toc-btn { display: block; color: #999; background: none; border: none; padding: 10px 12px; cursor: pointer; opacity: 0.35; }
+  #toc-btn svg { width: 18px; height: 14px; }
+  #toc.open #toc-btn, #toc-btn:hover { opacity: 1; }
+  #toc-panel {
+    display: none; background: #fff; font-size: 0.8em; padding: 0.2em 1.6em 1em 1em;
+    border: 1px solid #ddd; border-width: 0 1px 1px 0; box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  #toc.open #toc-panel { display: grid; grid-template-columns: auto auto; gap: 0.4em 2em; align-items: baseline; }
+  #toc-panel a { color: var(--ink); text-decoration: none; cursor: pointer; }
+  #toc-panel a:hover { text-decoration: underline; }
+  #toc-panel .parts a { margin-right: 0.8em; }
+  #toc-panel a.here { font-weight: bold; }
+
+  @media (max-width: 900px) {
+    body { font-size: 17px; }
+    main { height: auto; padding: 16px 16px 48px; }
+    .slide.current.split { display: block; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+    svg { margin-bottom: 1em; }
+  }
+  /* presenter tools: ⌘-click card, ⌥-click ring, drag box, J/K colour, D pen, L laser, C clear, ? keys, panel on the right edge */
+  #marks { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; pointer-events: none; }
+  #marks svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+  #marks path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .mark-box { position: absolute; border: 3px solid var(--mc); border-radius: 6px; background: color-mix(in srgb, var(--mc) 16%, transparent); mix-blend-mode: multiply; pointer-events: auto; cursor: pointer; }
+  .mark-spot { position: absolute; width: 76px; height: 76px; margin: -38px 0 0 -38px; border: 4px solid var(--mc); border-radius: 50%; animation: spot 2.6s ease forwards; }
+  @keyframes spot { 0% { opacity: 0; transform: scale(1.8); } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+  #laser { position: fixed; left: -40px; top: -40px; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #d6002b; box-shadow: 0 0 10px 3px rgba(214, 0, 43, 0.5); pointer-events: none; z-index: 60; display: none; }
+  html.laser #laser { display: block; }
+  html.laser, html.laser * { cursor: none !important; }
+  html.pen, html.pen * { cursor: crosshair !important; }
+  html.marking, html.marking * { user-select: none !important; }
+  #tools-help { position: fixed; left: 16px; bottom: 20px; z-index: 60; display: none; background: #fff; border: 1px solid #d6d6d6; border-radius: 8px;
+    padding: 10px 16px; font-size: 15px; line-height: 1.7; color: #1f1f1f; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+  #tools-help.on { display: block; }
+  #mark-now { position: fixed; left: -40px; top: -40px; width: 18px; height: 18px; margin: 14px 0 0 14px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); pointer-events: none; z-index: 61; opacity: 0; transition: opacity 0.25s; }
+  #mark-now.on { opacity: 1; transition: none; }
+  #tools-edge { position: fixed; right: 0; top: 25vh; width: 14px; height: 50vh; z-index: 55; }
+  #tools-panel { position: fixed; right: 12px; top: 50%; z-index: 56; display: flex; flex-direction: column; align-items: center; gap: 9px;
+    padding: 12px 9px; background: #fff; border: 1px solid #d6d6d6; border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translate(calc(100% + 24px), -50%); transition: transform 0.2s ease; }
+  #tools-panel.open { transform: translate(0, -50%); }
+  #tools-panel button { width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%; background: none; color: #555; cursor: pointer; display: grid; place-items: center; }
+  #tools-panel button.sw { background: var(--mc); box-shadow: inset 0 0 0 2px #fff; }
+  #tools-panel button.sw.cur { outline: 2.5px solid #1f1f1f; outline-offset: 2px; }
+  #tools-panel button.tg.on { background: #e6e6e6; color: #1f1f1f; }
+  #tools-panel button:hover { color: #1f1f1f; }
+  #tools-panel hr { width: 22px; margin: 2px 0; border: none; border-top: 1px solid #d6d6d6; }
+  #tools-help b { display: inline-block; min-width: 5.2em; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================================================================ -->
+<section class="slide title" data-slide="0">
+  <div>
+    <div class="rule"></div>
+    <div class="sub">Machine Learning · Tutorial 12</div>
+    <h1>Markov Decision<br>Processes</h1>
+    <div class="sub">Universität Bern · 09.12.2026</div>
+  </div>
+  <svg id="fig0" viewBox="0 0 700 450" role="img" aria-label="The corridor of three cells with the optimal policy and its values"></svg>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="1">
+  <div>
+    <div class="where">Machine Learning · Tutorial 12</div>
+    <h1>1. Bellman equations</h1>
+    <div class="setup">
+      An agent moves in a corridor of three cells, $S=\{1,2,3\}$, with actions $A=\{\text{left},\text{right}\}$.
+      Each action moves it one cell in its direction, and a move into a wall leaves it where it is.
+      The rewards are $R(1)=2$, $R(2)=0$, $R(3)=5$, and $\gamma=\tfrac12$.
+      For a policy $\pi$, Bellman's equations are
+      $$V^\pi(s)=R(s)+\gamma\sum_{s'\in S}P_{s\pi(s)}(s')\,V^\pi(s').$$
+    </div>
+    <svg id="fig1" viewBox="0 0 700 530" role="img" aria-label="The corridor with a policy and its values, and the values of the two policies as bars"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) Let $\pi_L$ be the policy that always moves left.
+        Write down the Bellman equations for $V^{\pi_L}$ and solve them.</div>
+      <div class="item"><b>Solution.</b> $V=V^{\pi_L}$; left moves $1\to1$ (wall), $2\to1$, $3\to2$:
+        $$\begin{aligned}V(1)&=2+\tfrac12V(1)&&\htmlClass{s1a-1}{\Rightarrow\ \tfrac12V(1)=2}\htmlClass{s1a-2}{\ \Rightarrow\ V(1)=4}\\ V(2)&=0+\htmlClass{more more-nextcell}{\tfrac12V(1)}&&\htmlClass{s1a-3}{{}=\tfrac12\cdot4=2}\\ V(3)&=5+\tfrac12V(2)&&\htmlClass{s1a-4}{{}=5+\tfrac12\cdot2=6}\end{aligned}$$</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) (i) Do the same for $\pi_R$, the policy that always moves right.
+        <span class="qi">(ii) Which of the two policies is better in each state?</span></div>
+      <div class="item"><b>Solution. (i)</b> $V=V^{\pi_R}$; right moves $1\to2$, $2\to3$, $3\to3$ (wall):
+        $$\begin{aligned}V(3)&=5+\tfrac12V(3)&&\htmlClass{s1b-1}{\Rightarrow\ V(3)=10}\\ V(2)&=0+\tfrac12V(3)&&\htmlClass{s1b-2}{{}=5}\\ V(1)&=2+\tfrac12V(2)&&\htmlClass{s1b-3}{{}=2+\tfrac52=\tfrac92}\end{aligned}$$</div>
+      <div class="item"><b>(ii)</b> Compare:
+        $$\def\arraystretch{1.3}\begin{array}{c|ccc}s&1&2&3\\\hline V^{\pi_L}(s)&4&2&6\\ V^{\pi_R}(s)&\tfrac92&5&10\end{array}$$</div>
+      <div class="item">$\Rightarrow$ $\pi_R$ is better in every state, <span class="more" data-more="cell1">even in cell $1$</span>: it gives up the $2$ once, then collects $5$ from then on.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="2">
+  <div>
+    <div class="where">Machine Learning · Tutorial 12</div>
+    <h1>2. Value iteration</h1>
+    <div class="setup">
+      <b>Corridor:</b> $S=\{1,2,3\}$, $A=\{\text{left},\text{right}\}$, a move into a wall stays, $R=(2,0,5)$, $\gamma=\tfrac12$.
+      Value iteration starts from $V_0(s)=0$, and every sweep updates all states at once by
+      $$V_{k+1}(s)=R(s)+\max_{a\in A}\gamma\sum_{s'\in S}P_{sa}(s')\,V_k(s'),$$
+      so $V_k$ are the values after $k$ sweeps.
+    </div>
+    <svg id="fig2" viewBox="0 0 700 560" role="img" aria-label="The values after each sweep and their greedy policies, then the optimal actions when moves slip"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) Compute $V_1$, $V_2$ and $V_3$.</div>
+      <div class="item"><b>Solution.</b> One sweep:
+        $$\begin{aligned}V_{k+1}(1)&=2+\tfrac12\htmlClass{more more-maxlr}{\max\big(V_k(1),V_k(2)\big)}\\ V_{k+1}(2)&=0+\tfrac12\max\big(V_k(1),V_k(3)\big)\\ V_{k+1}(3)&=5+\tfrac12\max\big(V_k(2),V_k(3)\big)\end{aligned}$$</div>
+      <div class="item">Sweep by sweep:
+        $$\def\arraystretch{1.3}\begin{array}{c|ccc}k&V_k(1)&V_k(2)&V_k(3)\\\hline 0&0&0&0\\ \htmlClass{s2a-1}{1}&\htmlClass{s2a-1 h1-1}{2}&\htmlClass{s2a-1 h1-2}{0}&\htmlClass{s2a-1 h1-3}{5}\\ \htmlClass{s2a-2}{2}&\htmlClass{s2a-2}{3}&\htmlClass{s2a-3}{\tfrac52}&\htmlClass{s2a-4}{\tfrac{15}2}\\ \htmlClass{s2a-5}{\htmlClass{more more-v3}{3}}&\htmlClass{s2a-5}{\tfrac72}&\htmlClass{s2a-5}{\tfrac{15}4}&\htmlClass{s2a-5}{\tfrac{35}4}\end{array}$$
+        $$\begin{aligned}\htmlClass{s2a-1}{V_1(s)}&\htmlClass{s2a-1}{{}=R(s)+\tfrac12\max(0,0)=R(s)}\\ \htmlClass{s2a-2}{V_2(1)}&\htmlClass{s2a-2}{{}=2+\tfrac12\max(2,0)=3}\\ \htmlClass{s2a-3}{V_2(2)}&\htmlClass{s2a-3}{{}=0+\tfrac12\max(2,5)=\tfrac52}\\ \htmlClass{s2a-4}{V_2(3)}&\htmlClass{s2a-4}{{}=5+\tfrac12\max(0,5)=\tfrac{15}2}\\ \htmlClass{s2a-5}{V_3(1)}&\htmlClass{s2a-5}{{}=2+\tfrac12\max(3,\tfrac52)=\tfrac72}\end{aligned}$$</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) (i) For $k=1,2,3$, find the greedy policy
+        $$\pi_k(s)\in\arg\max_{a\in A}\sum_{s'\in S}P_{sa}(s')\,V_k(s').$$
+        <span class="qi">(ii) After which sweep is $\pi_k$ the better policy from Problem 1?</span>
+        <div class="recall"><span class="src">From (a):</span>$$V_1=(2,\,0,\,5),\qquad V_2=(3,\,\tfrac52,\,\tfrac{15}2),\qquad V_3=(\tfrac72,\,\tfrac{15}4,\,\tfrac{35}4)$$</div></div>
+      <div class="item"><b>Solution. (i)</b> Moves are deterministic, so the sum is just $V_k$ of the cell the move leads to: $\pi_k(s)$ picks the move whose next cell has the larger $V_k$.</div>
+      <div class="item">Cell $1$: left hits the wall and stays, so it gets $V_k(1)$; right gets $V_k(2)$:
+        $$\def\arraystretch{1.3}\begin{array}{c|ccc|c}&&\mathclap{\textbf{action}}&&\\[-0.15em]k&\text{left}&&\text{right}&\pi_k(1)\\\hline 1&2&&0&\text{left}\\ \htmlClass{s2b-1}{2}&\htmlClass{s2b-1}{3}&&\htmlClass{s2b-1}{\tfrac52}&\htmlClass{s2b-1}{\text{left}}\\ \htmlClass{s2b-2}{3}&\htmlClass{s2b-2}{\tfrac72}&&\htmlClass{s2b-2}{\tfrac{15}4}&\htmlClass{s2b-2}{\text{right}}\end{array}$$</div>
+      <div class="item">Cells $2$ and $3$: right gets $V_k(3)$, the largest entry of every $V_k$ $\Rightarrow$ right.</div>
+      <div class="item">$$\pi_1=\pi_2=(\text{left},\text{right},\text{right}),\qquad\pi_3=(\text{right},\text{right},\text{right})$$</div>
+      <div class="item"><b>(ii)</b> The better policy from Problem 1 is $\pi_R$, always right. $\pi_3=\pi_R$ $\Rightarrow$ after sweep $3$.</div>
+      <div class="item">Why so late: $V_k$ adds up only the first $k$ (discounted) rewards. Staying in cell $1$ brings $2,2,2,\dots$, moving to cell $2$ brings $0,5,5,\dots$, and the $5$s win only from $k=3$.</div>
+    </div>
+
+    <div class="part" data-part="c">
+      <div class="q">(c) $V^{\pi_R}=(\tfrac92,5,10)$ are the values of always moving right.
+        <span class="qi">(i) Check that they satisfy Bellman's equation for $V^*$,
+        $$V^*(s)=R(s)+\max_{a\in A}\gamma\sum_{s'\in S}P_{sa}(s')\,V^*(s').$$</span>
+        <span class="qi">(ii) Compute $\max_s|V_k(s)-V^*(s)|$ for $k=1,2,3$.</span>
+        <div class="recall"><span class="src">From (a):</span>$$V_1=(2,\,0,\,5),\qquad V_2=(3,\,\tfrac52,\,\tfrac{15}2),\qquad V_3=(\tfrac72,\,\tfrac{15}4,\,\tfrac{35}4)$$</div></div>
+      <div class="item"><b>Solution. (i)</b> Plug in $V=(\tfrac92,5,10)$:
+        $$\begin{aligned}s=1:&\quad2+\tfrac12\max(\tfrac92,5)=\tfrac92\ \checkmark\\ \htmlClass{s2c-1}{s=2:}&\quad\htmlClass{s2c-1}{0+\tfrac12\max(\tfrac92,10)=5\ \checkmark}\\ \htmlClass{s2c-2}{s=3:}&\quad\htmlClass{s2c-2}{5+\tfrac12\max(5,10)=10\ \checkmark}\end{aligned}$$</div>
+      <div class="item">$\Rightarrow$ $V^*=V^{\pi_R}$ (only one $V$ solves it), and right wins every max $\Rightarrow$ $\pi^*=\pi_R$</div>
+      <div class="item"><b>(ii)</b> Errors:
+        $$\begin{aligned}V^*-V_1&=(\tfrac92-2,\ 5-0,\ 10-5)=(\tfrac52,5,5)&&\Rightarrow\ \max=5\\ \htmlClass{s2c-3}{V^*-V_2}&\htmlClass{s2c-3}{{}=(\tfrac32,\tfrac52,\tfrac52)}&&\htmlClass{s2c-3}{\Rightarrow\ \max=\tfrac52}\\ \htmlClass{s2c-4}{V^*-V_3}&\htmlClass{s2c-4}{{}=(1,\tfrac54,\tfrac54)}&&\htmlClass{s2c-4}{\Rightarrow\ \max=\tfrac54}\end{aligned}$$</div>
+      <div class="item">$\Rightarrow$ The largest error halves with every sweep: $5\to\tfrac52\to\tfrac54$.<br>In general each sweep multiplies it by at most $\gamma$, so $V_k\to V^*$.</div>
+    </div>
+
+    <div class="part" data-part="d">
+      <div class="q">(d) Now each move succeeds only with probability $\tfrac12$; otherwise the agent stays where it is.
+        <span class="qi">(i) Find the optimal action in each cell.</span>
+        <span class="qi">(ii) Why is the optimal action in cell $1$ different from the one in (c)?</span>
+        <div class="recall"><span class="src">Given:</span>$$V^*=\big(4,\,\tfrac{10}3,\,10\big)$$</div></div>
+      <div class="item"><b>Solution. (i)</b> As in (b), but moves are random: in each cell, pick the action with the larger expected next value $\sum_{s'}P_{sa}(s')\,V^*(s')$.</div>
+      <div class="item">A move: $\tfrac12$ to the next cell, $\tfrac12$ stays:
+        $$\sum_{s'}P_{sa}(s')\,V^*(s')=\tfrac12V^*(\text{next cell})+\tfrac12V^*(s)$$</div>
+      <div class="item">$$\begin{array}{c|ccc|c}&&\mathclap{\textbf{action}}&&\\[-0.15em]\text{cell}&\text{left}&&\text{right}&\pi^*(s)\\\hline\rule{0pt}{1.3em}1&\htmlClass{s2d-1}{4\ (\text{wall: stays})}&&\htmlClass{s2d-1}{\tfrac12\cdot\tfrac{10}3+\tfrac12\cdot4=\tfrac{11}3}&\htmlClass{s2d-1}{\text{left}}\\[0.45em] 2&\htmlClass{s2d-2}{\tfrac12\cdot4+\tfrac12\cdot\tfrac{10}3=\tfrac{11}3}&&\htmlClass{s2d-2}{\tfrac12\cdot10+\tfrac12\cdot\tfrac{10}3=\tfrac{20}3}&\htmlClass{s2d-2}{\text{right}}\\[0.45em] 3&\htmlClass{s2d-3}{\tfrac12\cdot\tfrac{10}3+\tfrac12\cdot10=\tfrac{20}3}&&\htmlClass{s2d-3}{10\ (\text{wall: stays})}&\htmlClass{s2d-3}{\text{right}}\end{array}$$</div>
+      <div class="item">$\Rightarrow$ $\pi^*=(\text{left},\text{right},\text{right})$</div>
+      <div class="item"><b>(ii)</b> Cell $1$, with reliable moves (c) and with slippery moves (d):
+        $$\def\arraystretch{1.3}\begin{array}{l|ccc|c}&&\mathclap{\textbf{action}}&&\\[-0.15em]s=1&\text{left}&&\text{right}&\pi^*(1)\\\hline\text{reliable (c)}&\tfrac92&&5&\text{right}\\ \text{slippery (d)}&4&&\tfrac{11}3&\text{left}\end{array}$$</div>
+      <div class="item">Slippery moves $\Rightarrow$ the agent may wait in cell $2$ (reward $0$) for several steps $\Rightarrow$ the $5$s come later, worth less ($\times\tfrac12$ per step)</div>
+      <div class="item">Staying keeps the sure $2$s: $2+1+\tfrac12+\cdots=4$, more than $\tfrac{11}3$ for moving right</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="3">
+  <div>
+    <div class="where">Machine Learning · Tutorial 12</div>
+    <h1>3. Policy iteration</h1>
+    <div class="setup">
+      <b>Corridor:</b> $S=\{1,2,3\}$, $A=\{\text{left},\text{right}\}$, a move into a wall stays, $R=(2,0,5)$, $\gamma=\tfrac12$.
+      Policy iteration starts from a policy $\pi$ and repeats two steps until $\pi$ no longer changes.
+      <b>Evaluate:</b> solve Bellman's equations for $V^\pi$, as in Problem 1.
+      <b>Improve:</b> in every state, take the action with the largest expected next value,
+      $$\pi(s):\in\arg\max_{a\in A}\sum_{s'\in S}P_{sa}(s')\,V^\pi(s').$$
+    </div>
+    <svg id="fig3" viewBox="0 0 700 540" role="img" aria-label="The policy and its values in each round, and all eight policies"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) Run policy iteration on the corridor, starting from $\pi_L$, the policy that always moves left.
+        Give $V^\pi$ and the improved policy in each round.
+        <div class="recall"><span class="src">From Problem 1:</span>$$V^{\pi_L}=(4,\,2,\,6),\qquad V^{\pi_R}=(\tfrac92,\,5,\,10)$$</div></div>
+      <div class="item"><b>Solution.</b> Round 1, evaluate $\pi_L$: $V^\pi=(4,2,6)$ (Problem 1).</div>
+      <div class="item">Improve: in each cell, $V^\pi$ of the next cell, left vs right:
+        $$\htmlClass{s3a-1}{4&gt;2,}\quad\htmlClass{s3a-2}{4&lt;6,}\quad\htmlClass{s3a-3}{2&lt;6}\quad\htmlClass{s3a-4}{\Rightarrow\ \pi=(\text{left},\text{right},\text{right})}$$</div>
+      <div class="item">Round 2, evaluate $\pi=(\text{left},\text{right},\text{right})$:
+        $$\begin{aligned}V(1)&=2+\tfrac12V(1)&&\Rightarrow\ V(1)=4\\ V(3)&=5+\tfrac12V(3)&&\Rightarrow\ V(3)=10\\ V(2)&=0+\tfrac12V(3)&&{}=5\end{aligned}$$</div>
+      <div class="item">Improve:
+        $$4&lt;5,\quad4&lt;10,\quad5&lt;10\quad\Rightarrow\ \pi=(\text{right},\text{right},\text{right})=\pi_R$$</div>
+      <div class="item">Round 3, evaluate $\pi_R$: $V^\pi=(\tfrac92,5,10)$ (Problem 1).</div>
+      <div class="item">Improve:
+        $$\tfrac92&lt;5,\quad\tfrac92&lt;10,\quad5&lt;10\quad\Rightarrow\ \text{no change, stop}$$</div>
+      <div class="item">$\Rightarrow$ $\pi^*=\pi_R$, $\ V^*=(\tfrac92,5,10)$</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) (i) Why must policy iteration stop after finitely many rounds?
+        <span class="qi">(ii) Why do the values of value iteration only approach $V^*$?</span>
+        <div class="recall"><span class="src">From 2(c):</span>$$\text{value iteration:}\quad\max_s|V_k(s)-V^*(s)|=5,\ \tfrac52,\ \tfrac54\quad\text{for }k=1,2,3$$</div></div>
+      <div class="item"><b>Solution. (i)</b> Deterministic policies: $|A|^{|S|}=2^3=8$.</div>
+      <div class="item">Each change: $V^\pi$ $\ge$ in every state, $&gt;$ in at least one (on a tie, keep the old action) $\Rightarrow$ no policy comes back $\Rightarrow$ at most $8$ rounds</div>
+      <div class="item"><b>(ii)</b> $V_k$ adds up only the first $k$ rewards (2(b)), $V^*$ all of them. In cell $3$:
+        $$V^*(3)=5+\tfrac52+\tfrac54+\cdots=10,\qquad V_k(3)=\text{the first }k\text{ terms}=10-\frac{10}{2^k}$$</div>
+      <div class="item">$\Rightarrow$ the missing rewards are worth $\frac{10}{2^k}&gt;0$: $V_k\ne V^*$ for every $k$, the gap only shrinks ($5,\tfrac52,\tfrac54,\dots$). Policy iteration instead solves Bellman's equations exactly.</div>
+      <div class="item">But the greedy policy of $V_k$ is already optimal after sweep $3$: $\pi_3=\pi_R=\pi^*$</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="4">
+  <div>
+    <div class="where">Machine Learning · Tutorial 12</div>
+    <h1>4. Learning the model</h1>
+    <div class="setup">
+      <b>Corridor:</b> $S=\{1,2,3\}$, $A=\{\text{left},\text{right}\}$, $R=(2,0,5)$, $\gamma=\tfrac12$.
+      Now the moves sometimes fail, and we do not know how often.
+      To estimate $P_{sa}$, the agent runs three trials:
+      $$\begin{gathered}1\mathrel{\htmlClass{tr-1R}{\xrightarrow{\ \text{right}\ }}}2\mathrel{\htmlClass{tr-2R}{\xrightarrow{\ \text{right}\ }}}3\mathrel{\htmlClass{tr-3R}{\xrightarrow{\ \text{right}\ }}}3\\ 1\mathrel{\htmlClass{tr-1R}{\xrightarrow{\ \text{right}\ }}}1\mathrel{\htmlClass{tr-1R}{\xrightarrow{\ \text{right}\ }}}2\mathrel{\htmlClass{tr-2R}{\xrightarrow{\ \text{right}\ }}}2\mathrel{\htmlClass{tr-2R}{\xrightarrow{\ \text{right}\ }}}3\\ 2\mathrel{\htmlClass{tr-2R}{\xrightarrow{\ \text{right}\ }}}3\mathrel{\htmlClass{tr-3L}{\xrightarrow{\ \text{left}\ }}}2\mathrel{\htmlClass{tr-2R}{\xrightarrow{\ \text{right}\ }}}3\end{gathered}$$
+      Let $N(s,a,s')$ be the number of observed transitions from $s$ to $s'$ after action $a$, and $N(s,a)=\sum_{u\in S}N(s,a,u)$.
+    </div>
+    <svg id="fig4" viewBox="0 0 700 480" role="img" aria-label="For every state and action, the observed next states and the estimated probabilities"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) (i) Count the transitions.
+        <span class="qi">(ii) For every pair $(s,a)$ that was tried, compute the maximum-likelihood estimates
+        $$\hat P(s'\mid s,a)=\frac{N(s,a,s')}{N(s,a)}.$$</span></div>
+      <div class="item"><b>Solution. (i)</b> Counts:
+        $$\begin{array}{c|ccc|c}(s,a)&s'=1&s'=2&s'=3&N(s,a)\\\hline(1,\text{right})&1&2&0&3\\ \htmlClass{s4a-1}{(2,\text{right})}&\htmlClass{s4a-1}{0}&\htmlClass{s4a-1}{1}&\htmlClass{s4a-1}{4}&\htmlClass{s4a-1}{5}\\ \htmlClass{s4a-2}{(3,\text{left})}&\htmlClass{s4a-2}{0}&\htmlClass{s4a-2}{1}&\htmlClass{s4a-2}{0}&\htmlClass{s4a-2}{1}\\ \htmlClass{s4a-3}{(3,\text{right})}&\htmlClass{s4a-3}{0}&\htmlClass{s4a-3}{0}&\htmlClass{s4a-3}{1}&\htmlClass{s4a-3}{1}\end{array}$$</div>
+      <div class="item"><b>(ii)</b> Divide each row by $N(s,a)$:
+        $$\begin{aligned}\hat P(\cdot\mid1,\text{right})&=\big(\tfrac13,\tfrac23,0\big)\\ \htmlClass{s4a-4}{\hat P(\cdot\mid2,\text{right})}&\htmlClass{s4a-4}{{}=\big(0,\tfrac15,\tfrac45\big)}\\ \htmlClass{s4a-5}{\hat P(\cdot\mid3,\text{left})}&\htmlClass{s4a-5}{{}=(0,1,0)\quad(N=1)}\\ \htmlClass{s4a-5}{\hat P(\cdot\mid3,\text{right})}&\htmlClass{s4a-5}{{}=(0,0,1)\quad(N=1)}\end{aligned}$$</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) (i) Which pairs $(s,a)$ were never tried?
+        <span class="qi">(ii) Compute the smoothed estimates
+        $$\hat P_\alpha(s'\mid s,a)=\frac{N(s,a,s')+\alpha}{N(s,a)+\alpha|S|}$$
+        with $\alpha=1$ for $(2,\text{left})$ and $(2,\text{right})$.</span>
+        <span class="qi">(iii) What does the smoothing do to $(2,\text{right})$?</span>
+        <div class="recall"><span class="src">From (a):</span>$$\begin{gathered}\text{tried: }(1,\text{right}),\ (2,\text{right}),\ (3,\text{left}),\ (3,\text{right})\\ N(2,\text{right},s')=(0,1,4),\qquad N(2,\text{right})=5\end{gathered}$$</div></div>
+      <div class="item"><b>Solution. (i)</b> Never tried: $(1,\text{left})$, $(2,\text{left})$ $\Rightarrow$ $N(s,a)=0$, the estimate is $\tfrac00$.</div>
+      <div class="item"><b>(ii)</b> $(2,\text{left})$, $\alpha=1$, $|S|=3$:
+        $$\hat P_1(s'\mid2,\text{left})=\frac{0+1}{0+3}=\frac13\qquad(s'=1,2,3)$$</div>
+      <div class="item">$(2,\text{right})$:
+        $$\begin{aligned}\hat P_1(\cdot\mid2,\text{right})&=\left(\frac{0+1}{5+3},\frac{1+1}{5+3},\frac{4+1}{5+3}\right)\\&\htmlClass{s4b-1}{{}=\left(\frac18,\frac14,\frac58\right)}\end{aligned}$$</div>
+      <div class="item"><b>(iii)</b> Every $s'$ gets some mass, even $s'=1$, which a move right cannot reach; with more data the effect fades:
+        $$\underbrace{\big(0,\tfrac15,\tfrac45\big)}_{\text{MLE}}\ \longrightarrow\ \underbrace{\big(\tfrac18,\tfrac14,\tfrac58\big)}_{\text{smoothed}}$$</div>
+    </div>
+
+    <div class="part" data-part="c">
+      <div class="q">(c) Before the trials, the agent assumed that moves never fail and computed $V=(\tfrac92,5,10)$.
+        It now runs value iteration on the estimated model, starting from this $V$.
+        <span class="qi">(i) Compute the first update of $V(2)$, using the maximum-likelihood estimate for right and the smoothed estimate for left.</span>
+        <span class="qi">(ii) Which action is greedy in cell $2$?</span>
+        <div class="recall"><span class="src">From (a) and (b):</span>$$\hat P(\cdot\mid2,\text{right})=\big(0,\tfrac15,\tfrac45\big),\qquad\hat P_1(\cdot\mid2,\text{left})=\big(\tfrac13,\tfrac13,\tfrac13\big)$$</div></div>
+      <div class="item"><b>Solution. (i)</b> One value-iteration update (Problem 2), now with the estimated model:
+        $$V(2):=R(2)+\max_{a\in A}\gamma\sum_{s'\in S}\hat P(s'\mid2,a)\,V(s')$$</div>
+      <div class="item">Expected next value $\sum_{s'}\hat P(s'\mid2,a)\,V(s')$:
+        $$\begin{aligned}\text{right:}&\quad0\cdot\tfrac92+\tfrac15\cdot5+\tfrac45\cdot10=9\\ \htmlClass{s4c-1}{\text{left:}}&\quad\htmlClass{s4c-1}{\tfrac13\cdot\tfrac92+\tfrac13\cdot5+\tfrac13\cdot10=\tfrac{13}2}\end{aligned}$$</div>
+      <div class="item">$$V(2):=0+\tfrac12\max\big(9,\tfrac{13}2\big)=\tfrac92\qquad(\text{was }5)$$</div>
+      <div class="item"><b>(ii)</b> $9&gt;\tfrac{13}2$ $\Rightarrow$ right is still greedy, but worth less: it fails $1$ time in $5$</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- The full working behind each expandable phrase (⌘-click it) -->
+<div id="more-store" hidden>
+  <div data-more="nextcell">
+    $$\gamma\sum_{s'}P_{2,\text{left}}(s')\,V(s')=\tfrac12\big(1\cdot V(1)+0\cdot V(2)+0\cdot V(3)\big)=\tfrac12V(1)$$
+    $$\text{wall:}\quad P_{1,\text{left}}=(1,0,0)\ \Rightarrow\ \tfrac12V(1)$$
+  </div>
+  <div data-more="cell1">
+    $$\begin{array}{l|ccccc}t&0&1&2&3&\cdots\\\hline\pi_L&2&2&2&2&\cdots\\ \pi_R&2&0&5&5&\cdots\end{array}$$
+    $$\pi_L:\ 2\big(1+\tfrac12+\tfrac14+\cdots\big)=4,\qquad\pi_R:\ 2+0+5\big(\tfrac14+\tfrac18+\cdots\big)=2+\tfrac52=\tfrac92$$
+  </div>
+  <div data-more="maxlr">
+    $$\max\big(\underbrace{V_k(1)}_{\text{left (wall)}},\ \underbrace{V_k(2)}_{\text{right}}\big)$$
+  </div>
+  <div data-more="v3">
+    $$\begin{aligned}V_3(1)&=2+\tfrac12\max(3,\tfrac52)=\tfrac72\\ V_3(2)&=0+\tfrac12\max(3,\tfrac{15}2)=\tfrac{15}4\\ V_3(3)&=5+\tfrac12\max(\tfrac52,\tfrac{15}2)=\tfrac{35}4\end{aligned}$$
+  </div>
+</div>
+
+</main>
+
+<nav id="toc" aria-label="Contents">
+  <button id="toc-btn" aria-label="Contents"><svg viewBox="0 0 18 14"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <div id="toc-panel"></div>
+</nav>
+<div class="progress"><div id="bar"></div></div>
+<div class="nav"><button id="fs" aria-label="Full screen" title="Full screen (F)"></button><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+
+<script>
+// ---------- The corridor MDP: cells 0, 1, 2 (written 1, 2, 3); a move into a wall keeps the agent in place ----------
+const R = [2, 0, 5], GAM = 0.5;
+const sum = a => a.reduce((s, v) => s + v, 0);
+const nxt = (s, a) => Math.max(0, Math.min(2, s + (a === 'L' ? -1 : 1)));
+const evalPol = pol => { let V = [0, 0, 0]; for (let i = 0; i < 200; i++) V = V.map((_, s) => R[s] + GAM * V[nxt(s, pol[s])]); return V; };
+const greedy = V => [0, 1, 2].map(s => (V[nxt(s, 'R')] > V[nxt(s, 'L')] ? 'R' : 'L')).join('');
+const VI = [[0, 0, 0]]; // value iteration from V = 0
+for (let k = 1; k <= 12; k++) VI.push([0, 1, 2].map(s => R[s] + GAM * Math.max(VI[k - 1][nxt(s, 'L')], VI[k - 1][nxt(s, 'R')])));
+const VL = evalPol('LLL'), VSTAR = evalPol('RRR'); // (4, 2, 6) and (9/2, 5, 10)
+
+// ---------- Steps: [slide, part, number of items shown, figure] ----------
+// A figure state may also carry p, the number of formula pieces \htmlClass{s<slide><part>-k}{…} shown (all if p is missing),
+// and hl, the pieces marked grey. Each click shows one more item or one more piece.
+const reveal = (slide, part, figs, from = 0) => figs.map((f, k) => [slide, part, from + k, f]);
+const at = (slide, part, shown, figs) => figs.map(f => [slide, part, shown, f]); // sub-steps inside the last item shown
+const PL = { pol: 'L', vals: 'L' }, PR = { pol: 'R', vals: 'R' };
+const G2 = { rows: 3, g: 2 }, ST = { ...G2, star: 1 }, SM = { sl: 1, m: 1 };
+const steps = [
+  [0, null, 0],
+  // 1(a): solve row by row, each value appears in its cell
+  ...reveal(1, 'a', [{ pol: 'L' }, { ...PL, vn: 0, p: 0 }]),
+  ...at(1, 'a', 1, [{ ...PL, vn: 0, p: 1 }, { ...PL, vn: 1, p: 2 }, { ...PL, vn: 2, p: 3 }, { ...PL, vn: 3, p: 4 }]),
+  // 1(b): the same for right, from cell 3 back to cell 1, then both policies as bars
+  ...reveal(1, 'b', [{ pol: 'R' }, { ...PR, vn: 0, p: 0 }]),
+  ...at(1, 'b', 1, [{ ...PR, vn: 1, p: 1 }, { ...PR, vn: 2, p: 2 }, { ...PR, vn: 3, p: 3 }]),
+  ...reveal(1, 'b', [{ ...PR, bars: 2 }, { ...PR, bars: 2 }], 2),
+  // 2(a): the table with V_0 only, then V_1, then V_2 one cell at a time (its two inputs grey), then V_3
+  ...reveal(2, 'a', [{ rows: 0 }, { rows: 0 }, { rows: 0, p: 0 }]),
+  ...at(2, 'a', 2, [{ rows: 1, p: 1 }, { rows: 2, n: 1, p: 2, hl: ['h1-1', 'h1-2'] }, { rows: 2, n: 2, p: 3, hl: ['h1-1', 'h1-3'] },
+    { rows: 2, p: 4, hl: ['h1-2', 'h1-3'] }, { rows: 3, p: 5 }]),
+  // 2(b): the rule, cell 1 sweep by sweep, then cells 2 and 3
+  ...reveal(2, 'b', [{ rows: 3 }, { rows: 3 }, { rows: 3, g1: 1, p: 0 }]),
+  ...at(2, 'b', 2, [{ rows: 3, g1: 2, p: 1 }, { rows: 3, g1: 3, p: 2 }]),
+  ...reveal(2, 'b', [G2, G2, G2, G2], 3),
+  // 2(c): check V* cell by cell, then the errors sweep by sweep
+  ...reveal(2, 'c', [G2, { ...G2, p: 0 }]),
+  ...at(2, 'c', 1, [{ ...G2, p: 1 }, { ...G2, p: 2 }]),
+  ...reveal(2, 'c', [{ ...ST, p: 2 }, { ...ST, err: 1, p: 2 }], 2),
+  ...at(2, 'c', 3, [{ ...ST, err: 2, p: 3 }, { ...ST, err: 3, p: 4 }]),
+  ...reveal(2, 'c', [{ ...ST, err: 3 }], 4),
+  // 2(d): moves slip; V* given, the greedy rule, the move right from cell 1, each cell's best action row by row, then the reliable corridor of (c)
+  ...reveal(2, 'd', [{ sl: 1 }, { sl: 1 }, SM, { ...SM, a: 1, p: 1 }]),
+  ...at(2, 'd', 3, [{ ...SM, a: 2, p: 2 }, { ...SM, a: 3, p: 3 }]),
+  ...reveal(2, 'd', [{ ...SM, a: 3 }, { ...SM, a: 3, rel: 1 }, { ...SM, a: 3, rel: 1 }, { ...SM, a: 3, rel: 1 }], 4),
+  // 3(a): each round, evaluate then improve; round 1 cell 1, then cells 2 and 3, then the new policy
+  ...reveal(3, 'a', [{ s: 0 }, { s: 1 }, { s: 2, p: 1 }]),
+  ...at(3, 'a', 2, [{ s: 4, p: 3 }, { s: 5, p: 4 }]),
+  ...reveal(3, 'a', [{ s: 6 }, { s: 7 }, { s: 8 }, { s: 9 }, { s: 10 }], 3),
+  ...reveal(3, 'b', [{ s: 10 }, { grid: 1 }, { grid: 1, path: 1 }, { grid: 1, path: 1 }, { grid: 1, path: 1 }, { grid: 1, path: 1 }]),
+  // 4(a): count one pair at a time (its arrows in the trials grey), then the estimates
+  ...reveal(4, 'a', [{ st: 0 }, { st: 1, cn: 1, p: 0, hl: ['tr-1R'] }]),
+  ...at(4, 'a', 1, [{ st: 1, cn: 2, p: 1, hl: ['tr-2R'] }, { st: 1, cn: 3, p: 2, hl: ['tr-3L'] }, { st: 1, cn: 4, p: 3, hl: ['tr-3R'] }]),
+  ...reveal(4, 'a', [{ st: 2, mn: 1, p: 3 }], 2),
+  ...at(4, 'a', 2, [{ st: 2, mn: 2, p: 4 }, { st: 2, p: 5 }]),
+  ...reveal(4, 'b', [{ st: 2 }, { st: 4 }, { st: 5 }, { st: 5, p: 0 }]),
+  ...at(4, 'b', 3, [{ st: 6, p: 1 }]),
+  ...reveal(4, 'b', [{ st: 7 }], 4),
+  ...reveal(4, 'c', [{ st: 8 }, { st: 8 }, { st: 9, e: 1, p: 0 }]),
+  ...at(4, 'c', 2, [{ st: 9, p: 1 }]),
+  ...reveal(4, 'c', [{ st: 9 }, { st: 10 }], 3),
+];
+
+// ---------- Palette and labels ----------
+// University of Bern red, with a blue and an ochre that stay distinct under colour-vision deficiency.
+// Blue is the action right (and the optimal policy), ochre is the action left, red marks errors and failures.
+const BLUE = '#1d6fa5', RED = '#d6002b', OCHRE = '#c98a00', ACOL = { L: OCHRE, R: BLUE };
+const INK = '#1f1f1f', MUTED = '#555555', HAIR = '#d6d6d6', AXIS = '#b3b3b3';
+
+// Small TeX-like labels in SVG: $…$ is math (letters in KaTeX's math italic), and _x and ^{…} are sub- and superscripts.
+const LETTER = /[A-Za-zα-ωϕ]/;
+function tex(s, fs) {
+  let out = '', math = false, shift = 0, run = '', key = '', dx = 0;
+  const flush = () => {
+    if (!run) return;
+    const [it, size, target] = key.split('|'), dy = +(target - shift).toFixed(2);
+    shift = +target;
+    out += `<tspan${it === '1' ? ' class="mi"' : ''}${+size !== fs ? ` font-size="${size}"` : ''}${dx ? ` dx="${dx.toFixed(2)}"` : ''}${dy ? ` dy="${dy}"` : ''}>${run}</tspan>`;
+    run = ''; dx = 0;
+  };
+  const put = (ch, it, size, target) => {
+    const k = `${it ? 1 : 0}|${size}|${target}`;
+    if (k !== key) { flush(); key = k; }
+    run += ch;
+  };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '$') { math = !math; continue; }
+    if (c === '′') { put(c, false, +(0.8 * fs).toFixed(1), +(-0.3 * fs).toFixed(1)); continue; } // a prime sits high, as in s′
+    if (math && (c === '_' || c === '^')) {
+      const prev = s[i - 1] || '';
+      let g = s[++i];
+      if (g === '{') { const e = s.indexOf('}', i); g = s.slice(i + 1, e); i = e; }
+      if (c === '^' && LETTER.test(prev)) { flush(); dx = 0.08 * fs; } // room for the slant of an italic letter
+      const star = g === '*'; // the star glyph already sits high
+      for (const ch of g) put(ch, LETTER.test(ch), +((star ? 0.85 : 0.7) * fs).toFixed(1), +(c === '_' ? 0.22 * fs : (star ? -0.06 : -0.42) * fs).toFixed(1));
+    } else put(c, math && LETTER.test(c), fs, 0);
+  }
+  flush();
+  return out;
+}
+const f1 = v => +v.toFixed(1);
+const num = (x, d) => x.toFixed(d).replace('-', '−');
+const label = (x, y, s, { fs = 24, fill = INK, anchor = 'start', fw = 0 } = {}) =>
+  `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs}" fill="${fill}" text-anchor="${anchor}"${fw ? ' font-weight="bold"' : ''}>${tex(s, fs)}</text>`;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+function fr(v) { // 4.5 → 9/2, 0.2 → 1/5
+  for (const d of [1, 2, 4, 8, 16, 32, 64, 3, 5, 6]) {
+    const n = Math.round(v * d);
+    if (Math.abs(n / d - v) < 1e-9) { const g = gcd(Math.abs(n), d) || 1, a = Math.abs(n) / g, b = d / g; return (n < 0 ? '−' : '') + (b === 1 ? a : `${a}/${b}`); }
+  }
+  return num(v, 2);
+}
+
+// ---------- Drawing helpers ----------
+// Each figure is drawn as named layers; a layer that was not there before fades in when stepping forward,
+// and keeps fading while an animation redraws the figure.
+function paint(el, layers, fade) {
+  const born = el._born || new Map(), now = performance.now(), next = new Map();
+  el.innerHTML = layers.map(([k, s]) => {
+    const b = born.has(k) ? born.get(k) : (fade ? now : -1e9), age = now - b;
+    next.set(k, b);
+    return `<g${age < 450 ? ` class="fade" style="animation-delay:${-Math.round(age)}ms"` : ''}>${s}</g>`;
+  }).join('');
+  el._born = next;
+}
+const seg = ([x1, y1, x2, y2], col, w, extra = '') =>
+  `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const dotAt = ([x, y], fill, r = 9) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
+function arrow([x1, y1], [x2, y2], col, w = 3, head = 14) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  const bx = x2 - ux * head, by = y2 - uy * head, hw = head * 0.42;
+  return seg([x1, y1, bx + ux, by + uy], col, w, 'stroke-linecap="butt"')
+    + `<path d="M${f1(x2)} ${f1(y2)}L${f1(bx - uy * hw)} ${f1(by + ux * hw)}L${f1(bx + uy * hw)} ${f1(by - ux * hw)}Z" fill="${col}"/>`;
+}
+const barPath = (x, w, y0, y1, r = 4) => { // a bar from the baseline y0 up to y1, with rounded top corners
+  const h = y0 - y1, rr = Math.min(r, h, w / 2);
+  if (h < 0.5) return '';
+  return `M${f1(x)} ${f1(y0)}V${f1(y1 + rr)}Q${f1(x)} ${f1(y1)} ${f1(x + rr)} ${f1(y1)}H${f1(x + w - rr)}Q${f1(x + w)} ${f1(y1)} ${f1(x + w)} ${f1(y1 + rr)}V${f1(y0)}Z`;
+};
+// The corridor: three cells with their numbers, arrows for actions, a tint for highlighted cells
+function cells(x0, y0, cw, ch, fsIdx = 16) {
+  let s = '';
+  for (let j = 0; j < 3; j++) s += `<rect x="${x0 + j * cw}" y="${y0}" width="${cw}" height="${ch}" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+  for (let j = 0; j < 3; j++) s += label(x0 + j * cw + 8, y0 + fsIdx + 3, String(j + 1), { fs: fsIdx, fill: MUTED });
+  return s;
+}
+const hlCell = (x, y, cw, ch, col) => `<rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${ch - 2}" fill="${col}" fill-opacity="0.13"/>`;
+const actArrow = (cx, cy, a, len, w = 3, head = 13) => (a === 'L'
+  ? arrow([cx + len / 2, cy], [cx - len / 2, cy], ACOL.L, w, head)
+  : arrow([cx - len / 2, cy], [cx + len / 2, cy], ACOL.R, w, head));
+const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+function tweener() { // eases a list of numbers to a target and re-renders on every frame
+  let raf = 0, timer = 0, cur = null;
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+  return {
+    stop,
+    go(to, animate, render) { // render(values, fade, done)
+      stop();
+      const same = cur && cur.every((c, i) => c === to[i]);
+      if (!animate || !cur || same || document.hidden) { cur = to.slice(); render(cur, animate, true); return; }
+      const from = cur.slice(), t0 = performance.now(), dur = 750;
+      const end = () => { cancelAnimationFrame(raf); clearTimeout(timer); cur = to.slice(); render(cur, false, true); };
+      render(from, true, false);
+      const frame = now => {
+        const t = Math.min(1, (now - t0) / dur), e = ease(t);
+        if (t >= 1) { end(); return; }
+        cur = from.map((f, i) => f + (to[i] - f) * e); render(cur, false, false);
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      timer = setTimeout(end, dur + 100);
+    },
+  };
+}
+
+// ---------- Title: the corridor, its rewards, and the two actions in every cell (nothing solved yet) ----------
+(() => {
+  const X0 = 65, CW = 190, Y0 = 150, CH = 140, cx = j => X0 + (j + 0.5) * CW;
+  let s = cells(X0, Y0, CW, CH, 24);
+  s += R.map((r, j) => label(cx(j), Y0 + 66, `$R$ = ${r}`, { fs: 34, anchor: 'middle' })).join('');
+  s += [0, 1, 2].map(j => arrow([cx(j) - 10, Y0 + 104], [cx(j) - 66, Y0 + 104], ACOL.L, 4, 16)
+    + arrow([cx(j) + 10, Y0 + 104], [cx(j) + 66, Y0 + 104], ACOL.R, 4, 16)).join('');
+  s += label(X0 + 1.5 * CW, Y0 + CH + 64, '$γ$ = 1/2', { fs: 30, fill: MUTED, anchor: 'middle' });
+  document.getElementById('fig0').innerHTML = s;
+})();
+
+// ---------- Problem 1: the corridor with a policy and its values, and the values of π_L and π_R as bars ----------
+const fig1 = document.getElementById('fig1');
+const K1 = { X0: 95, CW: 170, Y0: 12, CH: 118, BASE: 520, S: 23, BW: 52 };
+const by1 = v => K1.BASE - v * K1.S, cx1 = j => K1.X0 + (j + 0.5) * K1.CW;
+function drawFig1(v, fade) {
+  const { X0, CW, Y0, CH, BW } = K1, L = [];
+  L.push(['cells', cells(X0, Y0, CW, CH, 22)]);
+  L.push(['R', R.map((r, j) => label(cx1(j), Y0 + CH + 36, `$R$ = ${r}`, { fs: 27, fill: MUTED, anchor: 'middle' })).join('')]);
+  if (v.pol) L.push([`pol${v.pol}`, [0, 1, 2].map(j => actArrow(cx1(j), Y0 + 94, v.pol, 74, 3.5, 15)).join('')]);
+  if (v.vals) { // the values appear in the order they are solved for: left from cell 1, right from cell 3
+    const V = v.vals === 'L' ? VL : VSTAR, order = v.vals === 'L' ? [0, 1, 2] : [2, 1, 0];
+    order.slice(0, v.vn ?? 3).forEach(j => L.push([`val${v.vals}${j}`, label(cx1(j), Y0 + 62, fr(V[j]), { fs: 40, anchor: 'middle' })]));
+  }
+  if (v.bars) {
+    let ax = '';
+    [0, 4, 8, 12].forEach(t => {
+      ax += seg([X0 - 6, by1(t), X0 + 3 * CW + 6, by1(t)], t ? HAIR : AXIS, t ? 1 : 1.6, 'stroke-linecap="butt"')
+        + label(X0 - 16, by1(t) + 8, String(t), { fs: 25, fill: MUTED, anchor: 'end' });
+    });
+    L.push(['axes', ax]);
+    const pols = [['L', VL]].concat(v.bars === 2 ? [['R', VSTAR]] : []);
+    pols.forEach(([a, V], i) => {
+      L.push([`key${a}`, `<rect x="${X0 + i * 100}" y="194" width="20" height="20" rx="3" fill="${ACOL[a]}"/>` + label(X0 + i * 100 + 28, 212, `$π_${a}$`, { fs: 28 })]);
+      L.push([`bars${a}`, V.map((x, j) => {
+        const bx = a === 'L' ? cx1(j) - BW - 1 : cx1(j) + 1;
+        return `<path d="${barPath(bx, BW, K1.BASE, by1(x))}" fill="${ACOL[a]}"/>` + label(bx + BW / 2, by1(x) - 9, fr(x), { fs: 25, anchor: 'middle' });
+      }).join('')]);
+    });
+  }
+  paint(fig1, L, fade);
+}
+
+// ---------- Corridor rows for Problems 2 and 3 ----------
+const KR = { X0: 106, CW: 150, CH: 92 }, cxR = j => KR.X0 + (j + 0.5) * KR.CW;
+const rowCells = y => cells(KR.X0, y, KR.CW, KR.CH, 19);
+const rowVals = (y, V) => V.map((x, j) => label(cxR(j), y + 48, fr(x), { fs: 34, anchor: 'middle' })).join('');
+const rowAct = (y, j, a) => actArrow(cxR(j), y + 73, a, 62, 3.2, 13);
+const rowHl = (y, j, col) => hlCell(KR.X0 + j * KR.CW, y, KR.CW, KR.CH, col);
+const rowName = (y, s, fs = 32) => label(KR.X0 - 16, y + 56, s, { fs, anchor: 'end' });
+const rewardHead = () => R.map((r, j) => label(cxR(j), 30, `$R$ = ${r}`, { fs: 25, fill: MUTED, anchor: 'middle' })).join('');
+
+// ---------- Problem 2: V_k after each sweep with its greedy policy, then when moving right pays off ----------
+const fig2 = document.getElementById('fig2');
+function drawFig2(v, fwd) {
+  if (v.sl) return drawSlip(v, fwd);
+  fig2.setAttribute('viewBox', '0 0 700 575');
+  const L = [['head', rewardHead()]], rows = [], g1 = v.g1 || 0;
+  for (let k = 0; k <= v.rows; k++) rows.push([`$V_${k}$`, 48 + k * 104, VI[k], k, k > 0 && (v.g || g1) ? greedy(VI[k]) : '']);
+  if (v.star) rows.push(['$V^*$', 476, VSTAR, 's', 'RRR']);
+  rows.forEach(([name, y, V, id, acts]) => {
+    L.push([`row${id}`, rowCells(y) + rowName(y, name)]);
+    if (id === 3 && (v.g || g1 >= 3)) L.push(['hl3', rowHl(y, 0, BLUE)]); // the sweep after which cell 1 turns right
+    [...acts].forEach((a, j) => { if (v.g === 2 || id === 's' || (j === 0 && id <= g1)) L.push([`act${id}${j}`, rowAct(y, j, a)]); });
+    V.forEach((x, j) => { if (id !== v.rows || j < (v.n ?? 3)) L.push([`val${id}${j}`, label(cxR(j), y + 48, fr(x), { fs: 34, anchor: 'middle' })]); });
+  });
+  if (v.err) { // the largest error of V_1 … V_err
+    L.push(['errh', label(630, 30, 'largest error', { fs: 23, fill: MUTED, anchor: 'middle' })]);
+    for (let k = 1; k <= v.err; k++) L.push([`err${k}`, label(630, 48 + k * 104 + 56, fr(Math.max(...VSTAR.map((x, j) => x - VI[k][j]))), { fs: 34, fill: RED, anchor: 'middle' })]);
+  }
+  paint(fig2, L, fwd);
+}
+// 2(d): a move succeeds with probability 1/2, otherwise the agent stays; V* is given, the optimal actions are derived
+const VSLIP = [4, 10 / 3, 10], ASLIP = 'LRR';
+function curve([p0, c1, c2, p1], col, w = 2.5, head = 12) { // a cubic Bézier with an arrowhead at its end
+  const dx = p1[0] - c2[0], dy = p1[1] - c2[1], n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n;
+  const bx = p1[0] - ux * head, by = p1[1] - uy * head, hw = head * 0.42, P = ([x, y]) => `${f1(x)} ${f1(y)}`;
+  return `<path d="M${P(p0)}C${P(c1)} ${P(c2)} ${P([bx + ux, by + uy])}" fill="none" stroke="${col}" stroke-width="${w}"/>`
+    + `<path d="M${P(p1)}L${P([bx - uy * hw, by + ux * hw])}L${P([bx + uy * hw, by - ux * hw])}Z" fill="${col}"/>`;
+}
+function drawSlip(v, fwd) {
+  fig2.setAttribute('viewBox', '0 0 700 420');
+  const y1 = 48, y2 = 300, cap = (y, s) => label(KR.X0 + 3 * KR.CW + 16, y + 56, s, { fs: 25, fill: MUTED });
+  const L = [['head', rewardHead()], ['srow', rowCells(y1) + rowName(y1, '$V^*$') + cap(y1, 'slippery')]];
+  if (v.rel) L.push(['shl', rowHl(y1, 0, OCHRE)]);
+  L.push(['svals', rowVals(y1, VSLIP)]);
+  if (v.m) { // right from cell 1: half the time to cell 2, half the time it stays
+    const x = cxR(0), yb = y1 + KR.CH + 6;
+    L.push(['move', curve([[x + 14, yb], [x + 34, yb + 66], [x + 102, yb + 66], [x + 122, yb]], ACOL.R)
+      + curve([[x - 10, yb], [x - 6, yb + 76], [x - 66, yb + 76], [x - 30, yb]], ACOL.R)
+      + label(x + 68, yb + 86, '1/2', { fs: 26, fill: ACOL.R, anchor: 'middle' })
+      + label(x - 34, yb + 100, '1/2', { fs: 26, fill: ACOL.R, anchor: 'middle' })]);
+  }
+  for (let j = 0; j < (v.a || 0); j++) L.push([`sact${j}`, rowAct(y1, j, ASLIP[j])]);
+  if (v.rel) L.push(['rrow', rowCells(y2) + rowHl(y2, 0, BLUE) + rowName(y2, '$V^*$') + cap(y2, 'reliable')
+    + rowVals(y2, VSTAR) + [0, 1, 2].map(j => rowAct(y2, j, 'R')).join('')]);
+  paint(fig2, L, fwd);
+}
+
+// ---------- Problem 3: the policy and its values in each round, then all eight policies ----------
+const fig3 = document.getElementById('fig3');
+const PI = ['LLL', 'LRR', 'RRR'].map(p => ({ p, V: evalPol(p) })); // (4, 2, 6), (4, 5, 10), (9/2, 5, 10)
+const AT = { pol: [0, 5, 7], val: [1, 6, 8], cmp: [[2, 3, 4], [7, 7, 7], [9, 9, 9]] }; // the stage s from which a row shows its policy, values, and each cell's comparison
+function drawFig3(v, fwd) {
+  if (v.grid) return drawGrid8(v, fwd);
+  fig3.setAttribute('viewBox', '0 0 700 540');
+  const L = [['head', rewardHead()]];
+  PI.forEach(({ p, V }, r) => {
+    if (v.s < AT.pol[r]) return;
+    const y = 48 + r * 176;
+    L.push([`row${r}`, rowCells(y) + rowName(y, `Round ${r + 1}`, 24)]);
+    if (r > 0) [...p].forEach((a, j) => { if (a !== PI[r - 1].p[j]) L.push([`hl${r}${j}`, rowHl(y, j, ACOL[a])]); }); // the actions that just changed
+    [...p].forEach((a, j) => L.push([`act${r}${j}`, rowAct(y, j, a)]));
+    if (v.s >= AT.val[r]) L.push([`vals${r}`, rowVals(y, V)]);
+    [0, 1, 2].forEach(j => { // the values that left and right lead to; the larger one wins
+      if (v.s < AT.cmp[r][j]) return;
+      const l = V[nxt(j, 'L')], rt = V[nxt(j, 'R')], win = rt > l;
+      L.push([`cmp${r}${j}`, label(cxR(j) - 6, y + KR.CH + 32, `← ${fr(l)}`, { fs: 24, fill: win ? MUTED : INK, anchor: 'end', fw: !win })
+        + label(cxR(j) + 6, y + KR.CH + 32, `${fr(rt)} →`, { fs: 24, fill: win ? INK : MUTED, fw: win })]);
+    });
+  });
+  if (v.s >= 9) L.push(['stop', label(572, 48 + 2 * 176 + 42, 'no change', { fs: 24 })]);
+  if (v.s >= 10) L.push(['opt', label(572, 48 + 2 * 176 + 76, '$π^*$ = $π_R$', { fs: 24 })]);
+  paint(fig3, L, fwd);
+}
+const ALL = ['LLL', 'LLR', 'LRL', 'LRR', 'RLL', 'RLR', 'RRL', 'RRR'];
+function drawGrid8(v, fwd) {
+  fig3.setAttribute('viewBox', '0 0 700 540');
+  const L = [], cw = 66, ch = 54;
+  ALL.forEach((p, i) => {
+    const x = [118, 438][i % 2], y = 22 + Math.floor(i / 2) * 134, r = PI.findIndex(q => q.p === p);
+    let s = '';
+    for (let j = 0; j < 3; j++) s += `<rect x="${x + j * cw}" y="${y}" width="${cw}" height="${ch}" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+    for (let j = 0; j < 3; j++) s += actArrow(x + (j + 0.5) * cw, y + ch / 2, p[j], 36, 2.8, 12);
+    L.push([`p${i}`, `<g opacity="${v.path && r < 0 ? 0.3 : 1}">${s}</g>`]);
+    if (v.path && r >= 0) L.push([`v${i}`, `<circle cx="${x - 32}" cy="${y + ch / 2}" r="18" fill="${INK}"/>`
+      + label(x - 32, y + ch / 2 + 8, String(r + 1), { fs: 23, fill: '#fff', anchor: 'middle' })
+      + label(x + 1.5 * cw, y + ch + 34, `$V$ = (${PI[r].V.map(fr).join(', ')})`, { fs: 25, anchor: 'middle' })]);
+  });
+  paint(fig3, L, fwd);
+}
+
+// ---------- Problem 4: for every (s, a), the observed next states and the estimated P(s′ | s, a) ----------
+const fig4 = document.getElementById('fig4');
+const TRIALS = [[1, 'R', 2, 'R', 3, 'R', 3], [1, 'R', 1, 'R', 2, 'R', 2, 'R', 3], [2, 'R', 3, 'L', 2, 'R', 3]];
+const CNT = {}; // '2R' → [N(2, right, 1), N(2, right, 2), N(2, right, 3)]
+TRIALS.forEach(t => { for (let i = 0; i + 2 < t.length; i += 2) (CNT[`${t[i]}${t[i + 1]}`] ||= [0, 0, 0])[t[i + 2] - 1]++; });
+const TRIED = ['1R', '2R', '3L', '3R']; // in the order of the count table
+const NSA = k => (CNT[k] ? sum(CNT[k]) : 0);
+const MLE = k => CNT[k].map(c => c / NSA(k));
+const SMOOTH = k => (CNT[k] || [0, 0, 0]).map(c => (c + 1) / (NSA(k) + 3));
+const K4 = { PW: 196, PH: 200, BW: 36, H1: 80 };
+const px4 = s => 80 + (s - 1) * 206, py4 = a => (a === 'L' ? 44 : 268), bx4 = (px, i) => px + 52 + i * 52;
+const tw4 = tweener();
+function renderFig4(v, [t], fade, done) {
+  const st = v.st, { PW, PH, BW, H1 } = K4, L = [];
+  L.push(['head', [1, 2, 3].map(s => label(px4(s) + PW / 2, 30, `$s$ = ${s}`, { fs: 27, anchor: 'middle' })).join('')
+    + label(4, py4('L') + 106, 'left', { fs: 26 }) + label(4, py4('R') + 106, 'right', { fs: 26 })]);
+  const cn = st >= 2 ? 4 : st < 1 ? 0 : (v.cn ?? 4), mn = st >= 2 ? (v.mn ?? 4) : 0; // pairs counted so far, pairs with estimates so far
+  ['L', 'R'].forEach(a => [1, 2, 3].forEach(s => {
+    const k = `${s}${a}`, px = px4(s), py = py4(a), base = py + 140, n = NSA(k), idx = TRIED.indexOf(k);
+    const smoothed = (k === '2L' && st >= 5) || (k === '2R' && t > 0.001);
+    const open = !n && !smoothed && st >= 4 && st < 8; // never tried
+    const wrap = str => (st >= 8 && s !== 2 ? `<g opacity="0.28">${str}</g>` : str);
+    L.push([`frame${k}`, wrap(`<rect x="${px}" y="${py}" width="${PW}" height="${PH}" fill="#fff" stroke="${open ? AXIS : HAIR}" stroke-width="1.5"${open ? ' stroke-dasharray="6 5"' : ''}/>`
+      + seg([px + 30, base, px + PW - 12, base], AXIS, 1.4, 'stroke-linecap="butt"')
+      + label(px + 6, base + 25, '$s$′', { fs: 25, fill: MUTED })
+      + [0, 1, 2].map(i => label(bx4(px, i), base + 25, String(i + 1), { fs: 25, fill: MUTED, anchor: 'middle' })).join(''))]);
+    if (st >= 1 && st < 8 && (n ? idx < cn : st >= 4))
+      L.push([`n${k}${smoothed ? 's' : ''}`, wrap(label(px + PW - 10, py + 24, `$N$ = ${n}${smoothed ? ', $α$ = 1' : ''}`, { fs: 24, fill: MUTED, anchor: 'end' }))]);
+    if (st <= 2 && n && idx < cn && idx >= mn) L.push([`cnt${k}`, CNT[k].map((c, i) => Array.from({ length: c }, (_, m) =>
+      `<rect x="${bx4(px, i) - 9}" y="${base - 21 * (m + 1) + 3}" width="18" height="18" rx="2" fill="${ACOL[a]}"/>`).join('')).join('')]);
+    if (open) L.push([`nt${k}`, label(px + PW / 2, py + 96, 'not tried', { fs: 26, fill: MUTED, anchor: 'middle' })]);
+    let P = null, mle = null, light = 0;
+    if (st >= 2 && n && k !== '2R' && idx < mn) P = MLE(k);
+    if (k === '2R' && st >= 2 && idx < mn) { mle = MLE(k); const sm = SMOOTH(k); P = mle.map((p, i) => p + (sm[i] - p) * t); light = t; }
+    if (k === '2L' && st >= 5) { P = SMOOTH(k); light = 1; }
+    if (P) {
+      let b = '';
+      P.forEach((p, i) => {
+        const x = bx4(px, i) - BW / 2, top = base - p * H1;
+        b += `<path d="${barPath(x, BW, base, top)}" fill="${ACOL[a]}" fill-opacity="${1 - 0.55 * light}" stroke="${ACOL[a]}" stroke-width="${light ? 1.5 : 0}"/>`;
+        if (mle && light > 0.001 && mle[i] > 0) b += `<path d="${barPath(x, BW, base, base - mle[i] * H1)}" fill="none" stroke="${INK}" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+        if (done || k !== '2R') b += label(bx4(px, i), Math.min(top, mle && light > 0.001 && mle[i] > 0 ? base - mle[i] * H1 : top) - 8, fr(p), { fs: 24, fill: p ? INK : MUTED, anchor: 'middle' });
+      });
+      L.push([`bar${k}`, wrap(b)]);
+    }
+    if (st >= 8 && s === 2) {
+      L.push([`v${k}`, label(px + 6, base + 52, '$V$', { fs: 25 }) + VSTAR.map((x, i) => label(bx4(px, i), base + 52, fr(x), { fs: 25, anchor: 'middle' })).join('')]);
+      if (st >= 9 && (a === 'R' || (v.e ?? 2) >= 2)) L.push([`e${k}`, label(px + 10, py + 26, `next value = ${fr(sum(P.map((p, i) => p * VSTAR[i])))}`, { fs: 22 })]);
+    }
+  }));
+  const ring = (s, a, i, p) => { // a red frame around one bar and its label
+    const px = px4(s), base = py4(a) + 140, top = base - p * H1;
+    return `<rect x="${bx4(px, i) - BW / 2 - 6}" y="${f1(top - 30)}" width="${BW + 12}" height="${f1(base - top + 36)}" rx="5" fill="none" stroke="${RED}" stroke-width="2.5"/>`;
+  };
+  if (st === 7) L.push(['ring1', ring(2, 'R', 0, 1 / 8)]);
+  if (st >= 10) L.push(['win', `<rect x="${px4(2)}" y="${py4('R')}" width="${PW}" height="${PH}" fill="none" stroke="${BLUE}" stroke-width="3"/>`]);
+  paint(fig4, L, fade);
+}
+const drawFig4 = (v, fwd) => tw4.go([v.st === 6 || v.st === 7 ? 1 : 0], fwd, (p, fade, done) => renderFig4(v, p, fade, done));
+
+// ---------- Contents panel ----------
+const toc = document.getElementById('toc'), panel = document.getElementById('toc-panel');
+const firstStep = (slide, part) => steps.findIndex(s => s[0] === slide && (!part || s[1] === part));
+const link = (label, slide, part) => `<a data-slide="${slide}"${part ? ` data-part="${part}"` : ''}>${label}</a>`;
+panel.innerHTML = link('Start', 0) + '<span></span>' + [...document.querySelectorAll('.slide')].slice(1).map(sl => {
+  const k = +sl.dataset.slide;
+  const parts = [...sl.querySelectorAll('.part')].map(p => link(`(${p.dataset.part})`, k, p.dataset.part)).join('');
+  return link(sl.querySelector('h1').textContent, k) + `<span class="parts">${parts}</span>`;
+}).join('');
+const openToc = on => toc.classList.toggle('open', on);
+const tocBtn = document.getElementById('toc-btn');
+tocBtn.addEventListener('mouseenter', () => openToc(true));
+tocBtn.addEventListener('click', () => { openToc(true); tocBtn.blur(); });
+toc.addEventListener('mouseleave', () => openToc(false));
+document.addEventListener('click', e => { if (!toc.contains(e.target)) openToc(false); });
+panel.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a) { go(firstStep(+a.dataset.slide, a.dataset.part)); openToc(false); }
+});
+
+// ---------- Pieces of formulas that appear one click at a time ----------
+function showPiece(c, on, fade) { // every \htmlClass{c}{…} hidden or shown (both sides of a row can share c), with a short fade when it appears
+  document.querySelectorAll('.' + c).forEach(el => {
+    const was = !el.classList.contains('off');
+    el.classList.toggle('off', !on);
+    el.classList.remove('anim');
+    if (fade && on && !was) { void el.offsetWidth; el.classList.add('anim'); }
+  });
+}
+const markPieces = (slide, H) => document.querySelectorAll(`.slide[data-slide="${slide}"] .enclosing`)
+  .forEach(el => el.classList.toggle('hl', H.some(c => el.classList.contains(c))));
+function setPieces(slide, part, v, fade) { // pieces s<slide><part>-1, -2, …: the first v.p are shown (all if v.p is missing)
+  for (let k = 1; document.querySelector(`.s${slide}${part}-${k}`); k++) showPiece(`s${slide}${part}-${k}`, v?.p == null || k <= v.p, fade);
+  markPieces(slide, v?.hl || []);
+}
+
+// ---------- Navigation ----------
+// › / Space / → : next      ‹ / ← : back      0–4 : jump to a problem      F : fullscreen      (presenter tools below: ? lists them)
+let cur = 0;
+function go(k) {
+  const next = Math.max(0, Math.min(steps.length - 1, k));
+  const forward = next === cur + 1 && steps[cur][0] === steps[next][0]; // animate only one step forward within a slide
+  cur = next;
+  const [slide, part, shown, fig] = steps[cur];
+  document.querySelectorAll('.slide').forEach(sl => {
+    const on = +sl.dataset.slide === slide;
+    sl.classList.toggle('current', on);
+    if (!on) return;
+    sl.querySelectorAll('.part').forEach(el => {
+      const here = el.dataset.part === part;
+      el.classList.toggle('current', here);
+      if (here) el.querySelectorAll('.item').forEach((it, j) => it.classList.toggle('shown', j < shown));
+    });
+  });
+  panel.querySelectorAll('a').forEach(a => a.classList.toggle('here',
+    +a.dataset.slide === slide && (!a.dataset.part || a.dataset.part === part)));
+  document.getElementById('bar').style.width = (100 * cur / (steps.length - 1)) + '%';
+  if (fig) ({ 1: drawFig1, 2: drawFig2, 3: drawFig3, 4: drawFig4 })[slide](fig, forward);
+  setPieces(slide, part, fig, forward);
+}
+document.getElementById('next').onclick = e => { go(cur + 1); e.target.blur(); };
+document.getElementById('prev').onclick = e => { go(cur - 1); e.target.blur(); };
+// full screen: F, or the button next to ‹ ›, whose corners point in once the deck is full screen
+const fsBtn = document.getElementById('fs');
+const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+const fsIcon = () => {
+  const d = document.fullscreenElement ? 'M6 1v5H1M17 6h-5V1M12 17v-5h5M1 12h5v5' : 'M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5';
+  fsBtn.innerHTML = `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  fsBtn.title = document.fullscreenElement ? 'Leave full screen (F)' : 'Full screen (F)';
+};
+fsIcon();
+fsBtn.hidden = !document.documentElement.requestFullscreen;
+fsBtn.onclick = () => { toggleFs(); fsBtn.blur(); };
+document.addEventListener('fullscreenchange', fsIcon);
+document.addEventListener('keydown', e => {
+  if ([' ', 'ArrowRight', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (/^[0-4]$/.test(e.key)) go(steps.findIndex(s => s[0] === +e.key));
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+
+// ---------- Presenter tools ----------
+// hold ⌘/Ctrl: what expands      ⌘-click: open / close the full working      ⌥-click: a ring that fades
+// drag: a box (click it to remove)      J / K: previous / next colour
+// D: pen      L: laser pointer      C: clear      ?: these keys      mouse on the middle of the right edge: a panel with the same tools
+(() => {
+  const COLORS = [['#c98a00', 'ochre'], ['#d6002b', 'red'], ['#1d6fa5', 'blue'], ['#2e8540', 'green'], ['#1f1f1f', 'black']];
+  let ci = 0, mx = -40, my = -40;
+  const col = () => COLORS[ci][0];
+  const root = document.documentElement, on = m => root.classList.contains(m);
+  const marks = document.createElement('div'); marks.id = 'marks'; marks.innerHTML = '<svg></svg>';
+  const ink = marks.querySelector('svg');
+  const laser = document.createElement('div'); laser.id = 'laser';
+  const help = document.createElement('div'); help.id = 'tools-help';
+  help.innerHTML = '<b>hold ⌘</b>what expands<br><b>⌘-click</b>open / close it<br><b>⌥-click</b>highlight<br><b>drag</b>box (click it to remove)<br><b>J / K</b>previous / next colour<br>'
+    + '<b>D</b>pen on / off<br><b>L</b>laser on / off<br><b>C</b>clear<br><b>F</b>full screen<br><b>right edge</b>panel with these tools';
+  const edge = document.createElement('div'); edge.id = 'tools-edge';
+  const panel = document.createElement('div'); panel.id = 'tools-panel';
+  const icon = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  panel.innerHTML = COLORS.map(([c, name], i) => `<button class="sw" data-i="${i}" style="--mc:${c}" title="${name} (J / K)" aria-label="${name}"></button>`).join('')
+    + '<hr>'
+    + `<button class="tg" data-mode="pen" title="pen (D)" aria-label="pen">${icon('<path d="M3 15l1-4 8-8 3 3-8 8-4 1z"/><path d="M10 5l3 3"/>')}</button>`
+    + `<button class="tg" data-mode="laser" title="laser (L)" aria-label="laser">${icon('<circle cx="9" cy="9" r="3" fill="currentColor"/><circle cx="9" cy="9" r="6.5"/>')}</button>`
+    + `<button data-clear title="clear (C)" aria-label="clear">${icon('<path d="M4 4l10 10M14 4L4 14"/>')}</button>`;
+  const now = document.createElement('div'); now.id = 'mark-now';
+  const card = document.createElement('div'); card.id = 'more-card';
+  document.body.append(marks, laser, help, now, edge, panel, card);
+  let moreAt = null; // the phrase whose card is open
+  const closeMore = () => { card.classList.remove('on'); moreAt?.classList.remove('open'); moreAt = null; };
+  const openMore = el => { // the card goes under the phrase, or above it if there is no room below
+    const id = el.dataset.more || [...el.classList].find(c => c.startsWith('more-'))?.slice(5); // inside a formula: \htmlClass{more more-id}
+    const body = document.querySelector(`#more-store [data-more="${id}"]`);
+    if (!body) return;
+    closeMore();
+    card.replaceChildren(...[...body.childNodes].map(c => c.cloneNode(true)));
+    card.style.fontSize = getComputedStyle(el).fontSize;
+    card.classList.add('on'); el.classList.add('open'); moreAt = el;
+    const r = el.getBoundingClientRect(), it = (el.closest('.item') || el).getBoundingClientRect(); // below the whole line, so its result stays visible
+    const w = card.offsetWidth, h = card.offsetHeight, pad = 12;
+    let top = it.bottom + 10;
+    if (top + h > innerHeight - pad) top = Math.max(pad, it.top - h - 10);
+    card.style.left = Math.max(pad, Math.min(r.left, innerWidth - w - pad)) + 'px';
+    card.style.top = top + 'px';
+  };
+  const setCmd = v => root.classList.toggle('cmd', v);
+  addEventListener('keydown', e => { if (e.key === 'Meta' || e.key === 'Control') setCmd(true); });
+  addEventListener('keyup', e => { if (e.key === 'Meta' || e.key === 'Control') setCmd(false); });
+  addEventListener('blur', () => setCmd(false));
+  const sync = () => {
+    panel.querySelectorAll('.sw').forEach(b => b.classList.toggle('cur', +b.dataset.i === ci));
+    panel.querySelectorAll('.tg').forEach(b => b.classList.toggle('on', on(b.dataset.mode)));
+  };
+  let nowT = 0;
+  const setColor = i => { // the new colour shows for a moment next to the cursor
+    ci = (i + COLORS.length) % COLORS.length; sync();
+    Object.assign(now.style, { left: mx + 'px', top: my + 'px', background: col() });
+    now.classList.add('on'); clearTimeout(nowT); nowT = setTimeout(() => now.classList.remove('on'), 700);
+  };
+  const toggle = m => { root.classList.toggle(m); sync(); };
+  const openPanel = o => panel.classList.toggle('open', o);
+  edge.addEventListener('mouseenter', () => openPanel(true));
+  edge.addEventListener('mouseleave', e => { if (!panel.contains(e.relatedTarget)) openPanel(false); });
+  panel.addEventListener('mouseleave', e => { if (e.relatedTarget !== edge) openPanel(false); });
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.i != null) setColor(+b.dataset.i);
+    else if (b.dataset.mode) toggle(b.dataset.mode);
+    else clear();
+    b.blur();
+  });
+  sync();
+  const clear = () => { marks.querySelectorAll('.mark-box, .mark-spot').forEach(el => el.remove()); ink.replaceChildren(); };
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button, a, #toc, .nav, #tools-help, #tools-panel, #tools-edge, #more-card')) return;
+    if (e.target.classList.contains('mark-box')) { e.target.remove(); e.preventDefault(); return; }
+    if (e.metaKey || e.ctrlKey) { // open or close the full working of the phrase under the mouse
+      const m = e.target.closest('.more');
+      if (m) { if (m === moreAt) closeMore(); else openMore(m); }
+      e.preventDefault(); return;
+    }
+    if (moreAt) closeMore(); // a plain click elsewhere closes the card
+    if (e.altKey) { // a ring around what you point at, gone after a moment
+      const r = document.createElement('div'); r.className = 'mark-spot'; r.style.setProperty('--mc', col());
+      r.style.left = e.pageX + 'px'; r.style.top = e.pageY + 'px';
+      r.addEventListener('animationend', () => r.remove());
+      marks.append(r); e.preventDefault(); return;
+    }
+    drag = { x: e.pageX, y: e.pageY, el: null, pts: [[e.pageX, e.pageY]] };
+    if (on('pen')) {
+      drag.el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      drag.el.setAttribute('stroke', col());
+      ink.append(drag.el); root.classList.add('marking'); e.preventDefault();
+    }
+  });
+  document.addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY; laser.style.left = mx + 'px'; laser.style.top = my + 'px';
+    setCmd(e.metaKey || e.ctrlKey);
+    if (!drag) return;
+    if (on('pen')) {
+      drag.pts.push([e.pageX, e.pageY]);
+      drag.el.setAttribute('d', 'M' + drag.pts.map(q => q.join(' ')).join('L'));
+      return;
+    }
+    const w = e.pageX - drag.x, h = e.pageY - drag.y;
+    if (!drag.el) { // a box once the mouse has moved a little, so a plain click stays a click
+      if (Math.hypot(w, h) < 8) return;
+      drag.el = document.createElement('div'); drag.el.className = 'mark-box'; drag.el.style.setProperty('--mc', col());
+      marks.append(drag.el); root.classList.add('marking');
+    }
+    getSelection().removeAllRanges();
+    Object.assign(drag.el.style, { left: Math.min(e.pageX, drag.x) + 'px', top: Math.min(e.pageY, drag.y) + 'px', width: Math.abs(w) + 'px', height: Math.abs(h) + 'px' });
+  });
+  addEventListener('pointerup', () => { drag = null; root.classList.remove('marking'); });
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'd') toggle('pen');
+    else if (k === 'l') toggle('laser');
+    else if (k === 'j') setColor(ci - 1);
+    else if (k === 'k') setColor(ci + 1);
+    else if (k === 'escape') { if (moreAt) closeMore(); else clear(); }
+    else if (k === 'c') clear();
+    else if (k === '?') help.classList.toggle('on');
+  });
+  const go0 = go; // marks belong to the slide they were made on
+  go = k => { const sl = steps[cur][0]; go0(k); closeMore(); if (steps[cur][0] !== sl) clear(); };
+})();
+
+go(0);
+
+// One text size per slide, the largest at which every step of the slide fits the screen:
+// nothing moves between clicks, nothing falls off the bottom or the side. Phones scroll instead.
+function fitSlides() {
+  const slides = [...document.querySelectorAll('.slide')], keep = cur;
+  if (innerWidth <= 900) { slides.forEach(sl => sl.style.removeProperty('--fit')); return; }
+  const over = sl => { // > 1: the slide does not fit
+    const top = sl.getBoundingClientRect().top, room = 0.97 * innerHeight - top;
+    let r = 0;
+    for (const el of [sl, ...sl.children])
+      r = Math.max(r, (el.getBoundingClientRect().top - top + el.scrollHeight) / room, el.scrollWidth / Math.max(1, el.clientWidth));
+    return r;
+  };
+  slides.forEach(sl => {
+    const n = +sl.dataset.slide, ks = steps.map((st, k) => st[0] === n ? k : -1).filter(k => k >= 0);
+    let f = 1;
+    sl.style.setProperty('--fit', 1);
+    for (let it = 0; it < 10 && ks.length; it++) {
+      let worst = 0;
+      for (const k of ks) { cur = k; go(k); worst = Math.max(worst, over(sl)); }
+      if (worst <= 1.002) break;
+      f *= 0.99 / worst;
+      sl.style.setProperty('--fit', f.toFixed(4));
+    }
+  });
+  cur = keep; go(keep);
+}
+let fitTimer;
+const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlides, 150); };
+window.addEventListener('resize', refit);
+
+window.addEventListener('DOMContentLoaded', () => {
+  // keep a comma or full stop on the same line as the inline math before it
+  document.querySelectorAll('.item, .q, .setup').forEach(el => {
+    el.innerHTML = el.innerHTML.replace(/(\$[^$]+\$)([.,;:)]+)/g, '<span class="nw">$1$2</span>');
+  });
+  if (window.renderMathInElement) renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+    trust: ctx => ctx.command === '\\htmlClass', strict: code => (code === 'htmlExtension' ? 'ignore' : 'warn'),
+  });
+  if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
+  refit();
+});
+</script>
+</body>
+</html>
