@@ -44,8 +44,19 @@
   .num { font-variant-numeric: tabular-nums; }
   .views { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; }
   #in5 { margin-top: 28px; }
-  #arch5.off .lbl { opacity: 0.35; }
-  #arch5 { flex-wrap: wrap; row-gap: 10px; }
+  /* Section 5: the controls in four areas, two by two, with a thin rule between them. */
+  .panel5 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--hair); margin-bottom: 18px; }
+  .panel5 .area { padding: 12px 0 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--hair); }
+  .panel5 .area:nth-child(odd) { padding-right: 24px; }
+  .panel5 .area:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--hair); }
+  .atitle { font-weight: 600; font-size: 0.92em; }
+  .panel5 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .panel5 .row > .lbl { color: var(--muted); min-width: 7.2em; }
+  #arch5 { display: flex; flex-direction: column; gap: 10px; }
+  .panel5 .read5 { color: var(--ink); gap: 4px 22px; }
+  .edit5 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+  .edit5 .lbl { color: var(--muted); margin-left: 6px; }
+  .edit5 #level5 { margin-left: 10px; }
 
   button {
     font: inherit; font-size: 0.9em; line-height: 1; height: 2.15em; padding: 0 0.95em;
@@ -131,6 +142,8 @@
     nav.toc { flex-direction: column; gap: 0.3em; }
     .toolbar { gap: 10px 18px; }
     .read { margin-left: 0; width: 100%; }
+    .panel5 { grid-template-columns: minmax(0, 1fr); }
+    .panel5 .area:nth-child(odd), .panel5 .area:nth-child(even) { padding-left: 0; padding-right: 0; border-left: 0; }
     .views { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     input[type=range] { width: 120px; }
     .opts { grid-template-columns: minmax(0, 1fr); }
@@ -151,7 +164,7 @@
     <a href="#e2"><span class="n">2</span>TD(0) in the corridor</a>
     <a href="#e3"><span class="n">3</span>Q-learning</a>
     <a href="#e4"><span class="n">4</span>Exploration</a>
-    <a href="#e5"><span class="n">5</span>One agent, three games</a>
+    <a href="#e5"><span class="n">5</span>Q-learning in three games</a>
   </nav>
 </header>
 
@@ -248,60 +261,70 @@
 <!-- 5 -->
 <section id="e5">
   <div class="where">Beyond the sheet</div>
-  <h2>5. One agent, three games</h2>
-  <p class="lead">One Q-learning agent plays three games of Bern. It never sees the screen: each game describes its state with a few hand-made features, a short key.
-    The agent keeps $Q$ in a table, one row per key, or computes it with a small neural network from the features. After every move it moves $Q(s,a)$ towards $r+\gamma\max_{a'}Q(s',a')$.
-    Watch slowly, or step by step, to see each choice and each update; below the game, see $Q$ in every state and inside the agent. <span id="d5"></span></p>
-  <div class="toolbar">
-    <div class="grp"><span class="lbl">Game</span>
-      <div class="seg" id="game5" role="group" aria-label="Game">
-        <button data-k="snake" aria-pressed="true">Snake</button><button data-k="breakout" aria-pressed="false">Breakout</button><button data-k="platform" aria-pressed="false">Platformer</button>
-      </div></div>
-    <div class="grp"><span class="lbl" data-tip="ε: the chance of a random action instead of the best one. Used in training, and when you watch ε-greedy.">$\epsilon$</span>
-      <input id="e5r" type="range" min="0" max="0.5" step="0.05" value="0.1" aria-label="Exploration rate">
-      <span id="e5v" class="num">0.10</span></div>
-    <div class="grp"><span class="lbl" data-tip="α, the step size: how far Q(s,a) moves towards the target after each move (in the network, about that far).">$\alpha$</span>
-      <input id="a5r" type="range" min="0.05" max="1" step="0.05" value="0.2" aria-label="Step size">
-      <span id="a5v" class="num">0.20</span></div>
-    <div class="grp"><span class="lbl" data-tip="γ, the discount: how much a reward one step later is worth now.">$\gamma$</span>
-      <input id="y5r" type="range" min="0.5" max="0.99" step="0.01" value="0.9" aria-label="Discount factor">
-      <span id="y5v" class="num">0.90</span></div>
-  </div>
-  <div class="toolbar">
-    <div class="grp"><span class="lbl">Agent</span>
-      <div class="seg" id="mod5" role="group" aria-label="How the agent keeps Q">
-        <button data-k="table" aria-pressed="true" data-tip="Q is kept in a table: one row per state, one number per action. An update changes one number.">Q-table</button><button data-k="net" aria-pressed="false" data-tip="Q is computed by a neural network from the features of the key. An update nudges all its weights, so Q changes in many states.">Network</button>
-      </div></div>
-    <div class="grp" id="arch5"><span class="lbl" data-tip="How many layers of hidden units the network has between its inputs and its outputs. Changing it starts a new network.">hidden layers</span>
-      <div class="seg" id="lay5" role="group" aria-label="Hidden layers"><button data-k="1" aria-pressed="true">1</button><button data-k="2" aria-pressed="false">2</button><button data-k="3" aria-pressed="false">3</button></div>
-      <span class="grp"><span class="lbl" data-tip="How many units in each hidden layer. Too few cannot tell the states apart; more learn about as well here, but train slower, above all in Breakout. Changing it starts a new network.">units each</span>
-      <div class="seg" id="uni5" role="group" aria-label="Units in each hidden layer"><button data-k="2" aria-pressed="false">2</button><button data-k="4" aria-pressed="false">4</button><button data-k="8" aria-pressed="false">8</button><button data-k="16" aria-pressed="true">16</button><button data-k="32" aria-pressed="false">32</button><button data-k="64" aria-pressed="false">64</button></div></span></div>
-  </div>
-  <div class="toolbar">
-    <div class="grp"><button id="train5" class="primary" data-tip="Play this many episodes ε-greedily, updating Q after every move. The chart grows as it goes. Press again to stop.">Train</button>
-      <div class="seg" id="n5" role="group" aria-label="Episodes to train"><button data-k="500" aria-pressed="true">500</button><button data-k="5000" aria-pressed="false">5&#8239;000</button><button data-k="10000" aria-pressed="false">10&#8239;000</button></div>
-      <span class="lbl">episodes</span></div>
-    <div class="grp"><button id="reset5" data-tip="Forget everything: an empty Q-table or a new network, and no scores.">Reset agent</button></div>
-    <div class="read">
-      <span>episodes: <span id="n5v" class="num"></span></span>
-      <span><span id="k5l"></span>: <span id="k5v" class="num"></span></span>
-      <span>mean score: <span id="m5v" class="num"></span> (random: <span id="r5v" class="num"></span>)</span>
+  <h2>5. Q-learning in three games</h2>
+  <p class="lead">A Q-learning agent plays three games of Bern. It never sees the screen, only a few features of the state: its key.
+    It keeps $Q$ in a table, one row per key, or computes it with a small neural network.
+    After every move it moves $Q(s,a)$ towards $r+\gamma\max_{a'}Q(s',a')$. <span id="d5"></span></p>
+  <div class="panel5">
+    <div class="area">
+      <div class="atitle">Game and agent</div>
+      <div class="row"><span class="lbl">game</span>
+        <div class="seg" id="game5" role="group" aria-label="Game">
+          <button data-k="snake" aria-pressed="true">Snake</button><button data-k="breakout" aria-pressed="false">Breakout</button><button data-k="platform" aria-pressed="false">Platformer</button>
+        </div></div>
+      <div class="row"><span class="lbl">agent</span>
+        <div class="seg" id="mod5" role="group" aria-label="How the agent keeps Q">
+          <button data-k="table" aria-pressed="true" data-tip="Q is kept in a table: one row per state, one number per action. An update changes one number.">Q-table</button><button data-k="net" aria-pressed="false" data-tip="Q is computed by a neural network from the features of the key. An update nudges all its weights, so Q changes in many states.">Network</button>
+        </div></div>
+      <div id="arch5">
+        <div class="row"><span class="lbl" data-tip="How many layers of hidden units the network has between its inputs and its outputs. Changing it starts a new network.">hidden layers</span>
+          <div class="seg" id="lay5" role="group" aria-label="Hidden layers"><button data-k="1" aria-pressed="true">1</button><button data-k="2" aria-pressed="false">2</button><button data-k="3" aria-pressed="false">3</button></div></div>
+        <div class="row"><span class="lbl" data-tip="How many units in each hidden layer. Too few cannot tell the states apart; more learn about as well here, but train slower, above all in Breakout. Changing it starts a new network.">units per layer</span>
+          <div class="seg" id="uni5" role="group" aria-label="Units in each hidden layer"><button data-k="2" aria-pressed="false">2</button><button data-k="4" aria-pressed="false">4</button><button data-k="8" aria-pressed="false">8</button><button data-k="16" aria-pressed="true">16</button><button data-k="32" aria-pressed="false">32</button><button data-k="64" aria-pressed="false">64</button></div></div>
+      </div>
+    </div>
+    <div class="area">
+      <div class="atitle">Q-learning</div>
+      <div class="row"><span class="lbl" data-tip="ε: the chance of a random action instead of the best one. Used in training, and when you watch ε-greedy.">exploration $\epsilon$</span>
+        <input id="e5r" type="range" min="0" max="0.5" step="0.05" value="0.1" aria-label="Exploration rate">
+        <span id="e5v" class="num">0.10</span></div>
+      <div class="row"><span class="lbl" data-tip="α, the step size: how far Q(s,a) moves towards the target after each move (in the network, about that far).">step size $\alpha$</span>
+        <input id="a5r" type="range" min="0.05" max="1" step="0.05" value="0.2" aria-label="Step size">
+        <span id="a5v" class="num">0.20</span></div>
+      <div class="row"><span class="lbl" data-tip="γ, the discount: how much a reward one step later is worth now.">discount $\gamma$</span>
+        <input id="y5r" type="range" min="0.5" max="0.99" step="0.01" value="0.9" aria-label="Discount factor">
+        <span id="y5v" class="num">0.90</span></div>
+    </div>
+    <div class="area">
+      <div class="atitle">Train</div>
+      <div class="row"><button id="train5" class="primary" data-tip="Play this many episodes ε-greedily, updating Q after every move. The chart grows as it goes. Press again to stop.">Train</button>
+        <div class="seg" id="n5" role="group" aria-label="Episodes to train"><button data-k="500" aria-pressed="true">500</button><button data-k="5000" aria-pressed="false">5&#8239;000</button><button data-k="10000" aria-pressed="false">10&#8239;000</button></div>
+        <span class="lbl">episodes</span></div>
+      <div class="row"><button id="reset5" data-tip="Forget everything: an empty Q-table or a new network, and no scores.">Reset agent</button></div>
+      <div class="row read5">
+        <span>episodes: <span id="n5v" class="num"></span></span>
+        <span><span id="k5l"></span>: <span id="k5v" class="num"></span></span>
+        <span>mean score: <span id="m5v" class="num"></span> (random: <span id="r5v" class="num"></span>)</span>
+      </div>
+    </div>
+    <div class="area">
+      <div class="atitle">Watch</div>
+      <div class="row"><button id="watch5" class="primary" data-tip="Play one episode with the agent as it is now, and draw it.">Watch</button>
+        <button id="step5" class="primary" data-tip="Next: the agent picks an action, or makes the move and updates Q.">Next step</button></div>
+      <div class="row"><span class="lbl">policy</span>
+        <div class="seg" id="pol5" role="group" aria-label="How the agent plays when you watch"><button data-k="greedy" aria-pressed="true" data-tip="When you watch, always take the action with the largest Q.">greedy</button><button data-k="eps" aria-pressed="false" data-tip="When you watch, take a random action with probability ε, as in training; otherwise the largest Q.">$\epsilon$-greedy</button></div></div>
+      <div class="row"><span class="lbl">pace</span>
+        <div class="seg" id="pace5" role="group" aria-label="How fast the agent plays when you watch"><button data-k="normal" aria-pressed="true" data-tip="A move every fraction of a second.">normal</button><button data-k="slow" aria-pressed="false" data-tip="A pause after each pick and after each update, to read the panel on the right.">slow</button><button data-k="step" aria-pressed="false" data-tip="You press Next step: once to see the pick, once more for the move and the update.">step by step</button></div></div>
+      <div class="row"><button id="learn5" class="tog" aria-pressed="false" data-tip="Off: watching never changes Q. On: Q(s,a) is updated after every move you watch, with the same rule as in training.">learn while watching</button><button id="eyes5" class="tog" aria-pressed="false" data-tip="Fades what the agent cannot see and draws only what its key holds: all it knows about the state.">show what the agent sees</button></div>
     </div>
   </div>
-  <div class="toolbar">
-    <div class="grp"><button id="watch5" data-tip="Play one episode with the agent as it is now, and draw it.">Watch</button>
-      <div class="seg" id="pol5" role="group" aria-label="How the agent plays when you watch"><button data-k="greedy" aria-pressed="true" data-tip="When you watch, always take the action with the largest Q.">greedy</button><button data-k="eps" aria-pressed="false" data-tip="When you watch, take a random action with probability ε, as in training; otherwise the largest Q.">$\epsilon$-greedy</button></div></div>
-    <div class="grp"><span class="lbl">Pace</span>
-      <div class="seg" id="pace5" role="group" aria-label="How fast the agent plays when you watch"><button data-k="normal" aria-pressed="true" data-tip="A move every fraction of a second.">normal</button><button data-k="slow" aria-pressed="false" data-tip="A pause after each pick and after each update, to read the panel on the right.">slow</button><button data-k="step" aria-pressed="false" data-tip="You press Step: once to see the pick, once more for the move and the update.">step by step</button></div>
-      <button id="step5" class="primary" data-tip="Next: the agent picks an action, or makes the move and updates Q.">Step</button></div>
-    <div class="grp"><button id="learn5" class="tog" aria-pressed="false" data-tip="Off: watching never changes the table. On: Q(s,a) is updated after every move you watch, with the same rule as in training.">learn while watching</button><button id="eyes5" class="tog" aria-pressed="false" data-tip="Fades what the agent cannot see and draws only what its key holds: all it knows about the state.">agent’s eyes</button></div>
-  </div>
-  <div class="toolbar" id="build5" style="display: none">
-    <div class="grp"><span class="lbl">Click places</span>
-      <div class="seg" id="tool5" role="group" aria-label="What a click places">
-        <button data-k="honey" aria-pressed="true" data-tip="A click on an empty cell puts a honey pot there, or takes it away.">Honey</button><button data-k="stone" aria-pressed="false" data-tip="A click puts sandstone there or takes it away; on the ground, it opens a gap to the Aare or closes it.">Stone</button><button data-k="ledge" aria-pressed="false" data-tip="A click puts a ledge there or takes it away. The bear can jump up through a ledge and stand on it.">Ledge</button>
-      </div></div>
-    <div class="grp"><button id="level5" data-tip="Back to the level you started with.">Default level</button></div>
+  <div class="edit5" id="build5" style="display: none">
+    <span class="atitle">Edit the level</span>
+    <span class="lbl">a click places</span>
+    <div class="seg" id="tool5" role="group" aria-label="What a click places">
+      <button data-k="honey" aria-pressed="true" data-tip="A click on an empty cell puts a honey pot there, or takes it away.">Honey</button><button data-k="stone" aria-pressed="false" data-tip="A click puts sandstone there or takes it away; on the ground, it opens a gap to the Aare or closes it.">Stone</button><button data-k="ledge" aria-pressed="false" data-tip="A click puts a ledge there or takes it away. The bear can jump up through a ledge and stand on it.">Ledge</button>
+    </div>
+    <button id="level5" data-tip="Back to the level you started with.">Reset level</button>
   </div>
   <div class="views">
     <svg id="f5" viewBox="0 0 690 480" role="img" aria-label="The game the agent plays, as it plays it"></svg>
@@ -911,7 +934,7 @@ const E4 = (() => {
   return st;
 })();
 
-// ==================== 5. One agent, three games ====================
+// ==================== 5. Q-learning in three games ====================
 // Sprites made with GPT-Image: the bear and the honey of Tutorial 12, the bear's head and a Rösti (96 × 96 pixels).
 // BERN_IMG: the old town of Bern with the Minster and the Alps behind it, the platformer's backdrop (GPT-Image, 1280 × 800).
 const BERN_IMG = 'data:image/webp;base64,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';
@@ -1078,11 +1101,11 @@ const SNAKE = (() => {
     grid: (() => { // a row per danger pattern; a block of columns per heading, a column per side the Rösti is on
       const D = ['000', '100', '010', '001', '110', '101', '011', '111'], F = ['0010', '0110', '0100', '0101', '0001', '1001', '1000', '1010'];
       const SIDE = ['above', 'above and right of', 'right of', 'below and right of', 'below', 'below and left of', 'left of', 'above and left of'];
-      const rows = ['none', 'ahead', 'left', 'right', 'ahead, left', 'ahead, right', 'left, right', 'all three'];
-      return { rowHead: 'danger', groupHead: 'bear heads', groupIcon: 'head5', groupImg: 'head5', colHead: 'Rösti is', colIcon: 'roesti5', rows, groups: ['up ↑', 'right →', 'down ↓', 'left ←'],
+      const rows = ['nowhere', 'ahead', 'left', 'right', 'ahead, left', 'ahead, right', 'left, right', 'ahead, left, right'];
+      return { rowHead: 'danger is', groupHead: 'bear heads', groupIcon: 'head5', groupImg: 'head5', colHead: 'Rösti is', colIcon: 'roesti5', rows, groups: ['up ↑', 'right →', 'down ↓', 'left ←'],
         sub: ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'],
         tip: { group: i => `The bear is heading ${['up', 'right', 'down', 'left'][i]}.`, col: c => `The Rösti is ${SIDE[c % 8]} the head.`,
-          row: r => `Danger (red) ${r ? `${rows[r]} of the head` : 'nowhere next to the head'}: the wall or its own body.` },
+          row: r => `Danger (the wall or its own body) ${r ? `${rows[r]} of the head` : 'nowhere next to the head'}.` },
         keys: D.flatMap(d => [0, 1, 2, 3].flatMap(h => F.map(f => d + h + f))), at: k => [D.indexOf(k.slice(0, 3)), 8 * +k[3] + F.indexOf(k.slice(4))] };
     })(),
     actIcons: [ACT.up, ACT.turnL, ACT.turnR],
@@ -1113,7 +1136,7 @@ const SNAKE = (() => {
         },
         explain(k) {
           const d = ['ahead', 'left', 'right'].filter((_, i) => k[i] === '1'), f = ['left', 'right', 'up', 'down'].filter((_, i) => k[4 + i] === '1');
-          return [`danger: ${d.length ? d.join(', ') : 'none'} · heading ${['up', 'right', 'down', 'left'][+k[3]]}`, `Rösti: ${f.join(', ')}`];
+          return [`danger: ${d.length ? d.join(', ') : 'nowhere'} · heading ${['up', 'right', 'down', 'left'][+k[3]]}`, `Rösti: ${f.join(', ')}`];
         },
         eyes(s) { // it sees no board: only three cells next to its head (free or danger) and on which sides of its head the Rösti is
           const [hx, hy] = s.body[0], [fx, fy] = s.food;
@@ -1132,7 +1155,7 @@ const SNAKE = (() => {
             } else h += `<rect x="${cx(x) + 3}" y="${cy(y) + 3}" width="${CS - 6}" height="${CS - 6}" rx="5" fill="${col}" fill-opacity="0.2" stroke="${col}" stroke-width="2.5"/>`
               + tag(cx(x) + CS / 2, cy(y) + CS / 2 + 4, name, { col, fs: 12, bold: true });
           });
-          return h + tag(PX.X0 + 8, PX.Y0 + 20, 'green: free · red: danger · it does not see its own body', { anchor: 'start', fs: 13, col: MUTED });
+          return h + tag(PX.X0 + 8, PX.Y0 + 20, 'green: free · red: wall or its body · it sees only the three cells next to its head', { anchor: 'start', fs: 13, col: MUTED });
         },
         score: s => s.eaten,
         draw(g, s, p, t = 1) { // p: the state before the last move, t: how far the move has got
@@ -1168,11 +1191,11 @@ const BREAKOUT = (() => {
     title: 'Breakout', unit: 'bricks', speed: 30,
     defs: `<pattern id="facade5" patternUnits="userSpaceOnUse" x="${PX.X0}" y="${cy(ROWS[0])}" width="${PX.GW}" height="${ROWS.length * CH}"><image href="${FACADE_IMG}" width="${PX.GW}" height="${ROWS.length * CH}" preserveAspectRatio="none"/></pattern>`,
     info: `The paddle keeps the ball in play: a brick is worth $+1$, losing the ball $-10$. There are ${NB} bricks.`,
-    features: [[5, 'lands left of it', 'over its left end', 'over its middle', 'over its right end', 'lands right of it'], [3, 'no time to spare', 'a little time', 'time to spare'], [2, 'coming down']],
-    grid: { rowHead: 'ball', rowIcon: 'ball', colLine: 'where the ball comes down, seen from the paddle', rows: ['down, no time', 'down, a little time', 'down, time to spare', 'going up'],
+    features: [[5, 'lands left of paddle', 'lands on left end', 'lands on middle', 'lands on right end', 'lands right of paddle'], [3, 'no time to spare', 'a little time', 'time to spare'], [2, 'coming down']],
+    grid: { rowHead: 'ball is', rowIcon: 'ball', colLine: 'where the ball comes down, seen from the paddle (going up: where it is now)', rows: ['down, no time', 'down, a little time', 'down, time to spare', 'going up'],
       sub: ['left of it', 'its left end', 'its middle', 'its right end', 'right of it'], // going up, there is always time to spare: 20 keys
       tip: { col: c => `The ball comes down ${['left of the paddle', 'over its left end', 'over its middle', 'over its right end', 'right of the paddle'][c]}.`,
-        row: r => ['The ball comes down, with no time to spare.', 'The ball comes down, with a little time to spare.', 'The ball comes down, with time to spare.', 'The ball is going up.'][r] },
+        row: r => ['The ball comes down, with no time to spare.', 'The ball comes down, with a little time to spare.', 'The ball comes down, with time to spare.', 'The ball is going up; the column says where it is now.'][r] },
       keys: [0, 1, 2, 3, 4].flatMap(z => ['01', '11', '21', '20'].map(e => `${z}${e}`)), at: k => [k[2] === '0' ? 3 : +k[1], +k[0]] },
     actIcons: [ACT.left, ACT.stay, ACT.right],
     make() {
@@ -1467,12 +1490,12 @@ const PLATFORM = (() => {
       + `<pattern id="wave5b" patternUnits="userSpaceOnUse" x="0" y="${cy(H - 1) + SURF + 9}" width="56" height="10"><path d="M4 5q7 -3 14 0M30 6q6 -2.5 12 0" fill="none" stroke="#d6f5f6" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round"/>`
       + '<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="56 0" dur="3.8s" repeatCount="indefinite"/></pattern>'
       + (typeof BERN_IMG === 'undefined' ? '' : `<symbol id="bern5" viewBox="0 0 640 400" preserveAspectRatio="none"><image href="${BERN_IMG}" width="640" height="400"/></symbol>`),
-    info: 'Build the level: click to place or remove honey, stone or ledges, and click the ground to open it to the Aare. A pot is worth $+10$, the Aare $-10$; the bear jumps three cells high.',
-    features: [[5, 'pot far left', 'pot left', 'pot in this column', 'pot right', 'pot far right'], [3, 'pot above', 'pot level', 'pot below'], [2, 'on the ground'], [2, 'wall ahead'], [2, 'Aare ahead']],
+    info: 'The bear collects honey: a pot gives $+10$, falling into the Aare $-10$. It jumps three cells high. Change the level with the bar above the game.',
+    features: [[5, 'pot far left', 'pot left', 'pot in this column', 'pot right', 'pot far right'], [3, 'pot above', 'pot level', 'pot below'], [2, 'on the ground'], [2, 'wall in the way'], [2, 'Aare in the way']],
     grid: (() => { // a row per sensor pattern; a block of columns per side the pot is on, a column for higher, level, lower
-      const B = ['100', '110', '101', '111', '000', '010', '001', '011'], X5 = ['far left of', 'left of', 'in the column of', 'right of', 'far right of'], Y3 = ['higher', 'level', 'lower'];
-      const where = ['on the ground', 'on the ground, a wall ahead', 'on the ground, the Aare ahead', 'on the ground, a wall and the Aare ahead', 'in the air', 'in the air, a wall ahead', 'in the air, the Aare ahead', 'in the air, a wall and the Aare ahead'];
-      return { rowHead: 'bear', rowIcon: 'bear5', groupHead: 'nearest pot is', groupIcon: 'honey5', rows: ['on the ground', 'ground, wall ahead', 'ground, Aare ahead', 'ground, both ahead', 'in the air', 'air, wall ahead', 'air, Aare ahead', 'air, both ahead'],
+      const B = ['100', '110', '101', '111', '000', '010', '001', '011'], X5 = ['far left of', 'left of', 'in the column of', 'right of', 'far right of'], Y3 = ['above', 'level', 'below'];
+      const where = ['on the ground', 'on the ground, a wall in the way to the pot', 'on the ground, the Aare in the way to the pot', 'on the ground, a wall and the Aare in the way to the pot', 'in the air', 'in the air, a wall in the way to the pot', 'in the air, the Aare in the way to the pot', 'in the air, a wall and the Aare in the way to the pot'];
+      return { rowHead: 'bear is', rowIcon: 'bear5', groupHead: 'nearest pot is', groupIcon: 'honey5', gx: 162, rows: ['on the ground', 'ground, wall in the way', 'ground, Aare in the way', 'ground, both in the way', 'in the air', 'air, wall in the way', 'air, Aare in the way', 'air, both in the way'],
         groups: ['far left', 'left', 'in this column', 'right', 'far right'], sub: ['above', 'level', 'below'], subFs: 11,
         tip: { group: i => `The nearest pot is ${X5[i]} the bear.`, col: c => `The nearest pot is ${X5[Math.floor(c / 3)]} the bear, ${Y3[c % 3]}.`, row: r => `The bear is ${where[r]}.` },
         keys: [0, 1, 2, 3, 4].flatMap(x => [0, 1, 2].flatMap(y => B.map(b => `${x}${y}${b}`))), at: k => [B.indexOf(k.slice(2)), 3 * +k[0] + +k[1]] };
@@ -1510,8 +1533,8 @@ const PLATFORM = (() => {
         explain(k) {
           if (k === 'none') return ['no honey left'];
           const ahead = [k[3] === '1' && 'a wall', k[4] === '1' && 'the Aare'].filter(Boolean);
-          return [`nearest honey: ${['far left', 'left', 'this column', 'right', 'far right'][+k[0]]}, ${['higher', 'level', 'lower'][+k[1]]}`,
-            `${k[2] === '1' ? 'on the ground' : 'in the air'} · ${ahead.length ? `${ahead.join(' and ')} ahead` : 'nothing ahead'}`];
+          return [`nearest honey: ${['far left', 'left', 'this column', 'right', 'far right'][+k[0]]}, ${['above', 'level', 'below'][+k[1]]}`,
+            `${k[2] === '1' ? 'on the ground' : 'in the air'} · ${ahead.length ? `${ahead.join(' and ')} in the way` : 'nothing in the way'}`];
         },
         eyes(s) { // it sees no level: only the box the nearest pot is in, and three yes-or-no sensors
           if (!s.items.length) return '';
@@ -1527,7 +1550,7 @@ const PLATFORM = (() => {
             const [a, b] = cols[i];
             if (b > a) h += tag((cx(a) + cx(b)) / 2, PX.Y0 + 18, i === 2 ? 'here' : t, { col: i === zx ? BLUE : MUTED, fs: 13, bold: i === zx });
           });
-          ['higher', 'level', 'lower'].forEach((t, i) => { const [a, b] = rows[i]; if (b > a) h += tag(PX.X0 + PX.GW - 8, (cy(a) + cy(b)) / 2 + 5, t, { col: i === zy ? BLUE : MUTED, fs: 13, bold: i === zy, anchor: 'end' }); });
+          ['above', 'level', 'below'].forEach((t, i) => { const [a, b] = rows[i]; if (b > a) h += tag(PX.X0 + PX.GW - 8, (cy(a) + cy(b)) / 2 + 5, t, { col: i === zy ? BLUE : MUTED, fs: 13, bold: i === zy, anchor: 'end' }); });
           const [c0, c1] = cols[zx], [r0, r1] = rows[zy];
           h += zone(cx(c0), cy(r0), (c1 - c0) * CS, (r1 - r0) * CS) + `<circle cx="${cx(tx) + CS / 2}" cy="${cy(ty) + CS / 2}" r="21" fill="none" stroke="${BLUE}" stroke-width="2.5"/>`;
           // the three sensors: on the ground, a wall in the next cell towards the pot, the Aare below that cell
@@ -1536,7 +1559,7 @@ const PLATFORM = (() => {
             + tag(cx(ax) + CS / 2, cy(by) + CS / 2 + 4, 'ahead', { col: wall ? RED : MUTED, fs: 12, bold: true });
           if (river) h += arrow([cx(ax) + CS / 2, cy(by) + CS - 4], [cx(ax) + CS / 2, cy(H - 1) + SURF + 4], RED, 2.5, 10);
           if (ground) h += seg([cx(bx) + 6, cy(by + 1) + 1, cx(bx) + CS - 4, cy(by + 1) + 1], GREEN, 4);
-          const say = [[`on the ground: ${ground ? 'yes' : 'no'}`, ground ? GREEN : MUTED], [`wall ahead: ${wall ? 'yes' : 'no'}`, wall ? RED : MUTED], [`Aare ahead: ${river ? 'yes' : 'no'}`, river ? RED : MUTED]];
+          const say = [[`on the ground: ${ground ? 'yes' : 'no'}`, ground ? GREEN : MUTED], [`wall in the way: ${wall ? 'yes' : 'no'}`, wall ? RED : MUTED], [`Aare in the way: ${river ? 'yes' : 'no'}`, river ? RED : MUTED]];
           const X = clamp(cx(bx) + CS / 2, PX.X0 + 70, PX.X0 + PX.GW - 70), Y0 = by >= 3 ? cy(by) - 50 : cy(by + 1) + 22;
           say.forEach(([t, col], i) => { h += tag(X, Y0 + 16 * i, t, { col, fs: 13, bold: col !== MUTED }); });
           return h;
@@ -1684,7 +1707,7 @@ const E5 = (() => {
 
   // Below the game, left: Q in every state the key can describe, a stripe per action. With a table, a state gets numbers on its
   // first update (grey until then); a network gives every state numbers, also the ones it never saw (faded).
-  const mapEl = $('#m5'), inEl = $('#w5'), MW = 690, GX = 142, GR = 686, GB = 404;
+  const mapEl = $('#m5'), inEl = $('#w5'), MW = 690, GX0 = 142, GR = 686, GB = 404;
   const qcol = (v, m) => { const u = clamp(Math.abs(v) / m, 0, 1), c = v >= 0 ? [29, 111, 165] : [214, 0, 43]; return `rgb(${c.map(x => Math.round(255 + (x - 255) * u)).join(',')})`; };
   const best = q => { let g = 0; for (let a = 1; a < q.length; a++) if (q[a] > q[g]) g = a; return q.some((v, a) => a !== g && v > q[g] - 1e-9) ? -1 : g; }; // the greedy action; −1 for a tie
   const shown = R => (R.panel ? R.panel.k : R.view.key(R.state)); // the state of the Q panel: its row is looked up and updated
@@ -1699,8 +1722,8 @@ const E5 = (() => {
   if (document.fonts) document.fonts.ready.then(fitHeads);
   function build(R) { // the cells, once per game and agent; paint() then only changes colours
     const g = R.G.grid, acts = R.view.actions, nA = acts.length, ns = g.sub.length, nc = (g.groups ? g.groups.length : 1) * ns, gap = g.groups ? 8 : 0;
-    const HY = 103, CY = 126, GT = 140; // the lines of the block and column labels; the top of the grid
-    const cw = (GR - GX - (nc / ns - 1) * gap) / nc, ch = (GB - GT) / g.rows.length, X = c => GX + c * cw + Math.floor(c / ns) * gap, Y = r => GT + r * ch;
+    const HY = 103, CY = 126, RY = 148, GT = 154; // the lines of the block, column and row labels; the top of the grid
+    const GX = g.gx || GX0, cw = (GR - GX - (nc / ns - 1) * gap) / nc, ch = (GB - GT) / g.rows.length, X = c => GX + c * cw + Math.floor(c / ns) * gap, Y = r => GT + r * ch;
     const sw = (cw - 2) / nA, net = R.model === 'net';
     let s = `<defs><linearGradient id="qg5"><stop offset="0" stop-color="${RED}"/><stop offset="0.5" stop-color="#fff"/><stop offset="1" stop-color="${BLUE}"/></linearGradient></defs>`
       + heading(MW, '$Q$ in every state', `${g.keys.length} states × ${nA} actions`)
@@ -1719,10 +1742,10 @@ const E5 = (() => {
     const ico = (id, x, yb) => (id === 'ball' ? `<circle cx="${f1(x + 10)}" cy="${f1(yb - 4.5)}" r="5" fill="${RED}"/>` : img(id, x, yb - 14, 17));
     const hdr = (x, yb, t, icon, anchor) => (icon ? `<g class="hd5">${ico(icon, anchor === 'end' ? x - 120 : x, yb)}${label(anchor === 'end' ? x : x + 21, yb, t, { fs: 13, fill: MUTED, anchor })}</g>`
       : label(x, yb, t, { fs: 13, fill: MUTED, anchor }));
-    if (g.groupHead) s += hdr(GX - 10, HY + 5, `${g.groupHead}:`, g.groupIcon, 'end');
-    if (g.colHead) s += hdr(GX - 10, CY + 4, `${g.colHead}:`, g.colIcon, 'end');
+    if (g.groupHead) s += hdr(GX - 8, HY + 5, `${g.groupHead}:`, g.groupIcon, 'end');
+    if (g.colHead) s += hdr(GX - 8, CY + 4, `${g.colHead}:`, g.colIcon, 'end');
     if (g.colLine) s += label((GX + GR) / 2, HY + 5, g.colLine, { fs: 13, fill: MUTED, anchor: 'middle' });
-    s += hdr(1, GT - 2, `${g.rowHead}:`, g.rowIcon, 'start');
+    s += hdr(GX - 8, RY, `${g.rowHead}:`, g.rowIcon, 'end');
     if (g.groups) g.groups.forEach((t, i) => {
       const x = X(i * ns) + ns * cw / 2, w = 7 * t.length + (g.groupImg ? 20 : 0), x0 = x - w / 2;
       s += `<g data-tip="${g.tip.group(i)}">${g.groupImg ? img(g.groupImg, x0, HY - 9, 17) : ''}${label(g.groupImg ? x0 + 20 : x, HY + 5, t, { fs: 13, anchor: g.groupImg ? 'start' : 'middle' })}</g>`;
@@ -1773,7 +1796,7 @@ const E5 = (() => {
     const say = C ? (C.list.length === 0 ? 'The last update changed no $Q$ by $0.01$ or more.'
       : R.model === 'net' ? `Orange: the last update moved $Q$ in ${C.states} of the ${g.keys.length} states (by $0.01$ or more).`
         : 'Orange: the one number the last update changed.')
-      : c ? 'Outlined: the state on the left. Hover a cell or a label for words.' : '';
+      : c ? 'Outlined: the state of the game above. Hover a cell or a label for words.' : '';
     $('#say5').innerHTML = label(1, 432, say, { fs: 15, fill: C && C.list.length ? INK : MUTED });
     return m;
   }
@@ -1851,7 +1874,7 @@ const E5 = (() => {
   const show = () => { draw(); chart(); agentViews(); };
   function sync() {
     $('#train5').textContent = st.busy ? 'Stop' : 'Train';
-    $('#step5').style.visibility = st.pace === 'step' ? '' : 'hidden'; $('#step5').disabled = st.busy || (st.watching && !st.gate);
+    $('#step5').style.display = st.pace === 'step' ? '' : 'none'; $('#step5').disabled = st.busy || (st.watching && !st.gate);
     $('#learn5').setAttribute('aria-pressed', st.live); $('#eyes5').setAttribute('aria-pressed', st.eyes);
     $('#reset5').disabled = st.busy; $('#watch5').disabled = st.busy; $('#level5').disabled = st.busy;
     $('#build5').style.display = cur().G.setTool ? '' : 'none';
@@ -1861,7 +1884,7 @@ const E5 = (() => {
     $('#k5l').innerHTML = st.model === 'net' ? 'weights' : 'rows of $Q$'; typeset($('#k5l'));
     const R = cur(), off = R.model !== 'net'; // the network's size: that of the network shown, and only for a network
     if (!off) { st.layers = R.sizes.length; st.units = R.sizes[0]; }
-    $('#arch5').classList.toggle('off', off);
+    $('#arch5').style.display = off ? 'none' : '';
     for (const [id, v] of [['lay5', st.layers], ['uni5', st.units]]) document.querySelectorAll(`#${id} button`).forEach(b => { b.setAttribute('aria-pressed', +b.dataset.k === v); b.disabled = off || st.busy; });
   }
   function release() { if (st.gate) { const g = st.gate; st.gate = null; g(); } } // let a step-by-step episode go on
@@ -2027,7 +2050,7 @@ const E5 = (() => {
     { t: 'With the screen as the state, Q-learning would need a model of the game.', ok: false,
       fb: 'Q-learning is model-free whatever the state is: it learns from the transitions $(s,a,r,s\')$ it experiences. The trouble is only the size of the table.' },
   ]);
-  check('q5c', 'In the platformer, press Reset agent, turn on learn while watching, and watch step by step. Which $Q$ value is the first to change from $0$?', [
+  check('q5c', 'In the platformer, press Reset agent, turn on learn while watching, set the pace to slow and watch. Which $Q$ value is the first to change from $0$?', [
     { t: 'The one for the move that earned a reward: into a pot ($+10$) or into the Aare ($-10$).', ok: true,
       fb: 'Every other move has $r=0$ and $\\max Q(s\',\\cdot)=0$, so its target is $0$. Value then spreads one step back each time an earlier state leads into a state that already has some: that is bootstrapping, as in TD(0) in Section 2.' },
     { t: 'All the $Q$ values along the path at once, when the episode ends.', ok: false,
