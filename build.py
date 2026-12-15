@@ -52,6 +52,7 @@ PAGE = """<!doctype html>
   .dl { font-size: 0.8em; margin-left: 0.3em; }
   .later { color: #999; font-size: 0.85em; }
   .note { color: #666; font-size: 0.85em; }
+  h2 { font-size: 1.25em; margin: 2.4em 0 0.5em; padding-top: 1.2em; border-top: 1px solid #d6d6d6; }
   @media (max-width: 640px) {
     body { font-size: 17px; }
     main { padding: 40px 16px 48px; }
@@ -69,6 +70,8 @@ PAGE = """<!doctype html>
 ROWS
   </table>
   <p class="note">The slides appear here after each tutorial. In the slides, → and ← step through, and F switches to full screen.</p>
+  <h2>Additional exercises</h2>
+  <p>Additional exercises on clustering and EM, PCA and reinforcement learning, with worked solutions. <span class="later">Coming soon.</span></p>
 </main>
 </body>
 </html>
