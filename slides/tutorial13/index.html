@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning · Tutorial 13</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23fff'/><rect x='6' y='22' width='17' height='20' fill='none' stroke='%231f1f1f' stroke-width='4'/><rect x='23' y='22' width='17' height='20' fill='none' stroke='%231f1f1f' stroke-width='4'/><rect x='40' y='22' width='17' height='20' fill='none' stroke='%231f1f1f' stroke-width='4'/><path d='M14 16Q32 0 48 16' fill='none' stroke='%231d6fa5' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  :root { --ink: #1f1f1f; --muted: #666; --red: #d6002b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body {
+    color: var(--ink);
+    font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif;
+    font-size: clamp(16px, min(1.55vw, 2.6vh), 32px);
+    line-height: 1.4;
+  }
+  main { height: 100%; padding: 5vh 4vw; }
+
+  /* One slide per problem */
+  .slide { display: none; height: 100%; font-size: calc(var(--fit, 1) * 1em); }
+  .slide.current.split { display: grid; grid-template-columns: minmax(min-content, 40fr) minmax(0, 60fr); gap: 4vw; }
+  .slide.current.split > :last-child { min-width: 0; }
+  .slide svg[id^=fig] { width: calc(100% * var(--fit, 1)); margin-left: auto; margin-right: auto; } /* the figures shrink with the text */
+  .slide.current.title { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; padding: 0 2vw; }
+  .title .rule { width: 2.6em; height: 4px; background: var(--red); margin-bottom: 1.4em; }
+  .title h1 { font-size: 2em; line-height: 1.25; margin: 0.4em 0 0.7em; }
+  .title .sub { color: var(--muted); }
+
+  .where { color: var(--muted); font-size: 0.7em; }
+  h1 { font-size: 1.25em; margin: 0.15em 0 0.5em; }
+  .setup { margin-bottom: 1.2em; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; }
+  svg .mi { font-family: KaTeX_Math; font-style: italic; }
+  svg .fade { animation: fade 0.45s ease both; }
+
+  .part { display: none; }
+  .part.current { display: block; }
+  .q { margin-bottom: 0.8em; }
+  /* hold ⌘ (Ctrl): the phrases that expand get a grey box and a +; ⌘-click opens the full working in a card */
+  .more { position: relative; z-index: 1; border-radius: 0.2em; transition: background-color 0.2s, box-shadow 0.2s; }
+  html.cmd .more, .more.open { background: #e6e6e6; box-shadow: 0 0 0 0.16em #e6e6e6; cursor: pointer; }
+  html.cmd .more::after { content: '+'; position: absolute; top: -1.05em; right: -1.1em; width: 1.3em; height: 1.3em; border-radius: 50%;
+    background: #555; color: #fff; font: 600 0.72em/1.3em system-ui, sans-serif; text-align: center; }
+  #more-card { position: fixed; z-index: 40; display: none; width: max-content; max-width: calc(100vw - 24px); background: #fff;
+    border: 1px solid #d6d6d6; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14); padding: 0.45em 2.2em 0.55em 1.1em; line-height: 1.4; }
+  #more-card hr { border: none; border-top: 1px solid #d6d6d6; margin: 0.7em 0 0.5em; }
+  .more-x { position: absolute; top: 0.25em; right: 0.35em; width: 1.5em; height: 1.5em; border: none; border-radius: 50%; background: none;
+    color: #888; font: 1em/1.5em system-ui, sans-serif; cursor: pointer; }
+  .more-x:hover { background: #eee; color: #222; }
+  #more-card.on { display: block; animation: fade 0.2s ease both; }
+  #more-card .katex-display { margin: 0.3em 0; }
+  .nb { white-space: nowrap; }
+  .recall { background: #f4f4f4; border-radius: 8px; padding: 0.1em 0.8em 0.35em; margin: 0.3em 0 0.5em; }
+  .recall .src { display: block; padding-top: 0.45em; font-size: 0.8em; color: #6b6b6b; }
+  .recall .katex-display { margin-top: 0.25em; }
+  .item { display: none; margin-bottom: 0.4em; }
+  .item.shown { display: block; animation: fade 0.35s ease both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .katex { font-size: 1.1em; white-space: nowrap; } /* a formula moves to the next line whole, never split */
+  .katex-display { margin: 0.18em 0; }
+  .nw { white-space: nowrap; }
+  .katex .why { color: #1f7a5c; } /* [what we use] over an = sign */
+  .qi { display: block; margin-top: 0.45em; } /* one task per line: (i), (ii), … */
+  .katex .enclosing { border-radius: 0.2em; transition: background-color 0.3s, box-shadow 0.3s; }
+  .katex .enclosing.hl { background: #e4e4e4; box-shadow: 0 0 0 0.14em #e4e4e4; }
+  .katex .enclosing.off { visibility: hidden; }
+  .katex .enclosing.anim { animation: fade 0.35s ease both; }
+
+  .progress { position: fixed; left: 0; bottom: 0; height: 3px; width: 100%; background: #e5e5e5; }
+  .progress div { height: 100%; width: 0; background: var(--red); transition: width 0.25s; }
+  .nav { position: fixed; bottom: 8px; right: 12px; display: flex; gap: 6px; opacity: 0.3; }
+  .nav:hover { opacity: 1; }
+  .nav button { font: inherit; font-size: 0.7em; padding: 0.1em 0.7em; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+  .nav #fs { display: grid; place-items: center; padding: 0 0.55em; }
+  .nav #fs svg { width: 0.95em; height: 0.95em; }
+
+  /* Contents panel: hover the top-left corner */
+  #toc { position: fixed; top: 0; left: 0; z-index: 5; }
+  #toc-btn { display: block; color: #999; background: none; border: none; padding: 10px 12px; cursor: pointer; opacity: 0.35; }
+  #toc-btn svg { width: 18px; height: 14px; }
+  #toc.open #toc-btn, #toc-btn:hover { opacity: 1; }
+  #toc-panel {
+    display: none; background: #fff; font-size: 0.8em; padding: 0.2em 1.6em 1em 1em;
+    border: 1px solid #ddd; border-width: 0 1px 1px 0; box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  #toc.open #toc-panel { display: grid; grid-template-columns: auto auto; gap: 0.4em 2em; align-items: baseline; }
+  #toc-panel a { color: var(--ink); text-decoration: none; cursor: pointer; }
+  #toc-panel a:hover { text-decoration: underline; }
+  #toc-panel .parts a { margin-right: 0.8em; }
+  #toc-panel a.here { font-weight: bold; }
+
+  @media (max-width: 900px) {
+    body { font-size: 17px; }
+    main { height: auto; padding: 16px 16px 48px; }
+    .slide.current.split { display: block; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+    svg { margin-bottom: 1em; }
+  }
+  /* presenter tools: ⌘-click card, ⌥-click ring, drag box, J/K colour, D pen, L laser, C clear, ? keys, panel on the right edge */
+  #marks { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; pointer-events: none; }
+  #marks svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+  #marks path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .mark-box { position: absolute; border: 3px solid var(--mc); border-radius: 6px; background: color-mix(in srgb, var(--mc) 16%, transparent); mix-blend-mode: multiply; pointer-events: auto; cursor: pointer; }
+  .mark-spot { position: absolute; width: 76px; height: 76px; margin: -38px 0 0 -38px; border: 4px solid var(--mc); border-radius: 50%; animation: spot 2.6s ease forwards; }
+  @keyframes spot { 0% { opacity: 0; transform: scale(1.8); } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+  #laser { position: fixed; left: -40px; top: -40px; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #d6002b; box-shadow: 0 0 10px 3px rgba(214, 0, 43, 0.5); pointer-events: none; z-index: 60; display: none; }
+  html.laser #laser { display: block; }
+  html.laser, html.laser * { cursor: none !important; }
+  html.pen, html.pen * { cursor: crosshair !important; }
+  html.marking, html.marking * { user-select: none !important; }
+  #tools-help { position: fixed; left: 16px; bottom: 20px; z-index: 60; display: none; background: #fff; border: 1px solid #d6d6d6; border-radius: 8px;
+    padding: 10px 16px; font-size: 15px; line-height: 1.7; color: #1f1f1f; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+  #tools-help.on { display: block; }
+  #mark-now { position: fixed; left: -40px; top: -40px; width: 18px; height: 18px; margin: 14px 0 0 14px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); pointer-events: none; z-index: 61; opacity: 0; transition: opacity 0.25s; }
+  #mark-now.on { opacity: 1; transition: none; }
+  #tools-edge { position: fixed; right: 0; top: 25vh; width: 14px; height: 50vh; z-index: 55; }
+  #tools-panel { position: fixed; right: 12px; top: 50%; z-index: 56; display: flex; flex-direction: column; align-items: center; gap: 9px;
+    padding: 12px 9px; background: #fff; border: 1px solid #d6d6d6; border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translate(calc(100% + 24px), -50%); transition: transform 0.2s ease; }
+  #tools-panel.open { transform: translate(0, -50%); }
+  #tools-panel button { width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%; background: none; color: #555; cursor: pointer; display: grid; place-items: center; }
+  #tools-panel button.sw { background: var(--mc); box-shadow: inset 0 0 0 2px #fff; }
+  #tools-panel button.sw.cur { outline: 2.5px solid #1f1f1f; outline-offset: 2px; }
+  #tools-panel button.tg.on { background: #e6e6e6; color: #1f1f1f; }
+  #tools-panel button:hover { color: #1f1f1f; }
+  #tools-panel hr { width: 22px; margin: 2px 0; border: none; border-top: 1px solid #d6d6d6; }
+  #tools-help b { display: inline-block; min-width: 5.2em; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================================================================ -->
+<section class="slide title" data-slide="0">
+  <div>
+    <div class="rule"></div>
+    <div class="sub">Machine Learning · Tutorial 13</div>
+    <h1>Model-Free<br>Reinforcement Learning</h1>
+    <div class="sub">Universität Bern · 16.12.2026</div>
+  </div>
+  <svg id="fig0" viewBox="0 0 700 470" role="img" aria-label="The corridor of three cells with its rewards and the two actions in every cell"></svg>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="1">
+  <div>
+    <div class="where">Machine Learning · Tutorial 13</div>
+    <h1>1. Monte Carlo or TD?</h1>
+    <div class="setup">
+      <b>Model-free:</b> the agent does not know the transitions or the rewards; it only sees what happens.<br>
+      <b>Reward on arrival:</b> a trajectory $s_0,s_1,s_2,\dots$ has the return
+      $$G(s_0)=R(s_1)+\gamma R(s_2)+\gamma^2R(s_3)+\cdots$$
+      <b>Data:</b> five episodes, states $A$ and $B$, $\gamma=1$; the number on an arrow is the reward on arrival.
+    </div>
+    <svg id="fig1" viewBox="0 0 700 530" role="img" aria-label="The five episodes, and the values that Monte Carlo and TD estimate from them"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) Monte Carlo estimates $V(s)$ as the mean of the returns observed from $s$.
+        Compute $V(A)$ and $V(B)$.</div>
+      <div class="item"><b><span class="more" data-more="mc">Solution.</span></b> $V(s)$ is the mean of the returns observed from $s$:
+        $$V(s)=\frac{{\color{#c98a00}G_1(s)}+\dots+{\color{#c98a00}G_N(s)}}{N}$$
+        $N$: the number of episodes that visit $s$; $G_i(s)$: the return from $s$ in the $i$-th.</div>
+      <div class="item">$A$: only episode 1 visits it, $N=1$. It starts in $A$ and collects $0$ (arriving at $B$) and $0$ (arriving at “end”):
+        $$G_1(A)=0+0=0\ \Rightarrow\ V(A)=\tfrac01=0$$</div>
+      <div class="item">$B$: all five episodes visit it, $N=5$. Each return is a single reward:
+        $$G_1(B),\dots,G_5(B)=0,1,1,1,0\ \Rightarrow\ V(B)=\tfrac{0+1+1+1+0}{5}=\tfrac35$$</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) Batch TD(0) sweeps through the observed transitions again and again, each time updating
+        $$V(s)\leftarrow V(s)+\alpha\big({\color{#1d6fa5}R(s')+\gamma V(s')}-V(s)\big)$$
+        with a small $\alpha$, until nothing changes. The value of “end” is $0$.
+        Which values does it converge to?</div>
+      <div class="item"><b><span class="more" data-more="td">Solution.</span></b> Nothing changes when, for each $s$, the updates of its visits cancel. So $V(s)$ is the mean of ${\color{#1d6fa5}R(s')+\gamma V(s')}$ over the visits of $s$:
+        $$V(s)=\frac{\big({\color{#1d6fa5}R(s'_1)+\gamma V(s'_1)}\big)+\dots+\big({\color{#1d6fa5}R(s'_N)+\gamma V(s'_N)}\big)}{N}$$
+        $N$: the number of visits of $s$; $s'_i$: the state reached from $s$ in the $i$-th.</div>
+      <div class="item">$B$: five visits, each to “end” ($V(\text{end})=0$), with rewards $0,1,1,1,0$:
+        $$V(B)=\frac{(0+0)+(1+0)+(1+0)+(1+0)+(0+0)}{5}=\frac35$$</div>
+      <div class="item">$A$: one visit, to $B$ with reward $0$:
+        $$V(A)=\frac{0+V(B)}{1}=\frac35$$</div>
+    </div>
+
+    <div class="part" data-part="c">
+      <div class="q">(c) The two methods disagree on $V(A)$. Which estimate would you trust more? Why?
+        <div class="recall"><span class="src">From (a) and (b):</span>$$\def\arraystretch{1.3}\begin{array}{l|cc}&amp;V(A)&amp;V(B)\\\hline\text{Monte Carlo}&amp;0&amp;\tfrac35\\ \text{batch TD}&amp;\tfrac35&amp;\tfrac35\end{array}$$</div></div>
+      <div class="item"><b>Solution.</b> TD's, $V(A)=\tfrac35$. The one visit of $A$ went to $B$ with reward $0$, and the value of $B$, $V(B)=\tfrac35$, comes from five episodes, not one.</div>
+      <div class="item"><b>Monte Carlo</b> sets $V(A)=0$, the mean of the one return seen from $A$. This fits the observed returns best (lowest squared error), but a single episode decides it: the estimate has a high variance.</div>
+      <div class="item"><b>TD</b> gives the values of the maximum likelihood Markov model of the data: $A$ always goes to $B$, and $B$ goes to “end” with reward $1$ in $\tfrac35$ of the cases:
+        $$V(B)=\tfrac35\cdot1+\tfrac25\cdot0=\tfrac35,\qquad V(A)=0+V(B)=\tfrac35$$</div>
+      <div class="item">For this, TD relies on the Markov property: what follows $B$ does not depend on how $B$ was reached. If that fails, TD is biased, but its variance is much lower.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="2">
+  <div>
+    <div class="where">Machine Learning · Tutorial 13</div>
+    <h1>2. TD(0) in the corridor</h1>
+    <div class="setup">
+      <b>Corridor:</b> $S=\{1,2,3\}$, $A=\{\text{left},\text{right}\}$, a move into a wall stays, $R=(2,0,5)$ received on arrival, $\gamma=\tfrac12$.<br>
+      <b>Policy:</b> $\pi_R$, always right.<br>
+      <b>TD(0):</b> after each move $s\to s'$, update
+      $$V(s)\leftarrow V(s)+\alpha\big(\underbrace{R(s')+\gamma V(s')-V(s)}_{\delta\text{: TD error}}\big)$$
+    </div>
+    <svg id="fig2" viewBox="0 0 700 470" role="img" aria-label="The corridor with the values V as bars, and the move of each update"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) Start from $V=(0,0,0)$ and use TD(0) with $\alpha=\tfrac12$.
+        The agent starts in cell $1$ and makes the moves $1\to2\to3\to3\to3$.
+        Apply the four updates in order. What is $V$ afterwards?</div>
+      <div class="item"><b>Solution.</b> After each move $s\to s'$, compute $\delta$, then update with $\alpha=\tfrac12$:
+        $$\delta={\color{#1f7a5c}R(s')}+\tfrac12{\color{#c98a00}V(s')}-{\color{#1d6fa5}V(s)},\qquad V(s)\leftarrow{\color{#1d6fa5}V(s)}+\tfrac12\delta$$</div>
+      <div class="item">$$\begin{aligned}1\to2:&amp;\quad\delta={\color{#1f7a5c}0}+\tfrac12\cdot{\color{#c98a00}0}-{\color{#1d6fa5}0}=0&amp;&amp;\Rightarrow\ V(1)={\color{#1d6fa5}0}+\tfrac12\cdot0=0\\
+        \htmlClass{s2a-1}{2\to3:}&amp;\quad\htmlClass{s2a-1}{\delta={\color{#1f7a5c}5}+\tfrac12\cdot{\color{#c98a00}0}-{\color{#1d6fa5}0}=5}&amp;&amp;\htmlClass{s2a-1}{\Rightarrow\ V(2)={\color{#1d6fa5}0}+\tfrac12\cdot5=\tfrac52}\\
+        \htmlClass{s2a-2}{3\to3\ (\text{wall}):}&amp;\quad\htmlClass{s2a-2}{\delta={\color{#1f7a5c}5}+\tfrac12\cdot{\color{#c98a00}0}-{\color{#1d6fa5}0}=5}&amp;&amp;\htmlClass{s2a-2}{\Rightarrow\ V(3)={\color{#1d6fa5}0}+\tfrac12\cdot5=\tfrac52}\\
+        \htmlClass{s2a-3}{3\to3\ (\text{wall}):}&amp;\quad\htmlClass{s2a-3}{\delta={\color{#1f7a5c}5}+\tfrac12\cdot{\color{#c98a00}\tfrac52}-{\color{#1d6fa5}\tfrac52}=\tfrac{15}4}&amp;&amp;\htmlClass{s2a-3}{\Rightarrow\ V(3)={\color{#1d6fa5}\tfrac52}+\tfrac12\cdot\tfrac{15}4=\tfrac{35}8}\end{aligned}$$</div>
+      <div class="item">After the four updates, <span class="more" data-more="batch2">$V=\big(0,\,\tfrac52,\,\tfrac{35}8\big)$</span>.</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) $V(1)$ is still $0$. The agent is put back in cell $1$ and moves to $2$.
+        <span class="qi">(i) What is the new $V(1)$?</span>
+        <span class="qi">(ii) What does this say about how TD spreads information?</span>
+        <div class="recall"><span class="src">From (a):</span>$$V=\big(0,\,\tfrac52,\,\tfrac{35}8\big),\qquad\alpha=\tfrac12$$</div></div>
+      <div class="item"><b>Solution. (i)</b> The move $1\to2$, with $V(2)=\tfrac52$ from (a):
+        $$\begin{aligned}\delta&amp;={\color{#1f7a5c}0}+\tfrac12\cdot{\color{#c98a00}\tfrac52}-{\color{#1d6fa5}0}=\tfrac54\\ V(1)&amp;={\color{#1d6fa5}0}+\alpha\delta={\color{#1d6fa5}0}+\tfrac12\cdot\tfrac54=\tfrac58\end{aligned}$$</div>
+      <div class="item"><b>(ii)</b> At the first visit, the move $1\to2$ came before $2\to3$. $V(2)$ was still $0$, so $\delta=0$: there was nothing to pass back.</div>
+      <div class="item">TD bootstraps: $\delta$ uses $V(s')$, the current estimate of the next cell. So the reward $5$ moves back one cell per visit. It reached $V(2)$ at the move $2\to3$, and reaches $V(1)$ only now.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="slide split" data-slide="3">
+  <div>
+    <div class="where">Machine Learning · Tutorial 13</div>
+    <h1>3. Q-learning and SARSA</h1>
+    <div class="setup">
+      <b>Corridor:</b> $S=\{1,2,3\}$, $A=\{\text{left},\text{right}\}$, a move into a wall stays, $R=(2,0,5)$ received on arrival, $\gamma=\tfrac12$.<br>
+      To choose actions without a model, the agent learns $Q(s,a)$.<br>
+      <b>Q-learning:</b> after each transition $(s,a)\to s'$, update
+      $$Q(s,a)\leftarrow Q(s,a)+\alpha\big(\underbrace{R(s')+\gamma\max_{a'}Q(s',a')}_{\text{target}}-Q(s,a)\big)$$
+    </div>
+    <svg id="fig3" viewBox="0 0 700 470" role="img" aria-label="The corridor with Q(s, left) and Q(s, right) as pairs of bars"></svg>
+  </div>
+
+  <div>
+    <div class="part" data-part="a">
+      <div class="q">(a) The optimal values satisfy $Q^*(s,a)=R(s')+\gamma\max_{a'}Q^*(s',a')$, where $s'$ is the cell that $a$ leads to.
+        <span class="qi">(i) Using $V^*(s)=\max_aQ^*(s,a)$, fill in the table of $Q^*$.</span>
+        <span class="qi">(ii) Read off the optimal policy.</span>
+        <div class="recall"><span class="src">Given:</span>$$V^*=(5,\,10,\,10)$$</div></div>
+      <div class="item"><b>Solution. (i)</b> $Q^*(s,a)$ is the return when the agent takes $a$ in $s$ and acts optimally afterwards:
+        $$\begin{aligned}Q^*(s,a)&amp;=R(s')+\tfrac12\max_{a'}Q^*(s',a')\\&amp;\htmlClass{s3a-1}{{}\by{\max_{a'}Q^*(s',a')=V^*(s')}R(s')+\tfrac12V^*(s')}\end{aligned}$$</div>
+      <div class="item">Left: $1\to1$ (wall), $2\to1$, $3\to2$. Right: $1\to2$, $2\to3$, $3\to3$ (wall).
+        $$\def\arraystretch{1.3}\begin{array}{c|cc}s&amp;Q^*(s,\text{left})&amp;Q^*(s,\text{right})\\\hline
+          1&amp;2+\tfrac12\cdot5=\tfrac92&amp;0+\tfrac12\cdot10=5\\
+          \htmlClass{s3a-2}{2}&amp;\htmlClass{s3a-2}{2+\tfrac12\cdot5=\tfrac92}&amp;\htmlClass{s3a-2}{5+\tfrac12\cdot10=10}\\
+          \htmlClass{s3a-3}{3}&amp;\htmlClass{s3a-3}{0+\tfrac12\cdot10=5}&amp;\htmlClass{s3a-3}{5+\tfrac12\cdot10=10}\end{array}$$</div>
+      <div class="item">Check: the row maxima are $(5,\,10,\,10)=V^*$ $\checkmark$</div>
+      <div class="item"><b>(ii)</b> $\pi^*(s)=\arg\max_aQ^*(s,a)$, the larger $Q^*$ in each cell:
+        $$\tfrac92&lt;5,\qquad\tfrac92&lt;10,\qquad5&lt;10\quad\Rightarrow\quad\pi^*=(\text{right},\text{right},\text{right})$$</div>
+    </div>
+
+    <div class="part" data-part="b">
+      <div class="q">(b) Start from $Q=0$ and use $\alpha=\gamma=\tfrac12$. The agent makes these moves, in this order:
+        $$(2,\text{right})\to3,\quad(3,\text{left})\to2,\quad(2,\text{left})\to1,\quad(1,\text{right})\to2.$$
+        <span class="qi">(i) Apply the four Q-learning updates.</span>
+        <span class="qi">(ii) Which action is greedy in each cell afterwards?</span></div>
+      <div class="item"><b>Solution. (i)</b> Each $(s,a)$ is updated once, from $Q(s,a)=0$:
+        $$\begin{aligned}\text{target}&amp;=R(s')+\tfrac12\max_{a'}Q(s',a')\\ Q(s,a)&amp;\leftarrow0+\tfrac12(\text{target}-0)=\tfrac12\,\text{target}\end{aligned}$$</div>
+      <div class="item">$$\def\arraystretch{1.3}\begin{array}{c|c|c|c}\text{move}&amp;\max_{a'}Q(s',a')&amp;\text{target}&amp;\text{new }Q(s,a)\\\hline
+          (2,\text{right})\to3&amp;\max(0,0)=0&amp;5+\tfrac12\cdot0=5&amp;{\color{#1d6fa5}\tfrac52}\\
+          \htmlClass{s3b-1}{(3,\text{left})\to2}&amp;\htmlClass{s3b-1}{\max(0,\tfrac52)=\tfrac52}&amp;\htmlClass{s3b-1}{0+\tfrac12\cdot\tfrac52=\tfrac54}&amp;\htmlClass{s3b-1}{{\color{#c98a00}\tfrac58}}\\
+          \htmlClass{s3b-2}{(2,\text{left})\to1}&amp;\htmlClass{s3b-2}{\max(0,0)=0}&amp;\htmlClass{s3b-2}{2+\tfrac12\cdot0=2}&amp;\htmlClass{s3b-2}{{\color{#c98a00}1}}\\
+          \htmlClass{s3b-3}{(1,\text{right})\to2}&amp;\htmlClass{s3b-3}{\max(1,\tfrac52)=\tfrac52}&amp;\htmlClass{s3b-3}{0+\tfrac12\cdot\tfrac52=\tfrac54}&amp;\htmlClass{s3b-3}{{\color{#1d6fa5}\tfrac58}}\end{array}$$</div>
+      <div class="item"><b>(ii)</b> Each new $Q(s,a)$ goes to row $s$, column $a$, e.g. the first move gives $Q(2,\text{right})=\tfrac52$. The grey $0$s were never updated:
+        $$\def\arraystretch{1.3}\begin{array}{c|cc|c}s&amp;Q(s,\text{left})&amp;Q(s,\text{right})&amp;\text{greedy (larger }Q)\\\hline
+          1&amp;{\color{#8a8a8a}0}&amp;{\color{#1d6fa5}\tfrac58}&amp;\text{right}\\
+          2&amp;{\color{#c98a00}1}&amp;{\color{#1d6fa5}\tfrac52}&amp;\text{right}\\
+          3&amp;{\color{#c98a00}\tfrac58}&amp;{\color{#8a8a8a}0}&amp;\text{left}\end{array}$$</div>
+      <div class="item">In cell $3$, $Q^*(3,\text{right})=10&gt;5=Q^*(3,\text{left})$, but a greedy agent never tries right there. So it must <b>explore</b>, e.g. $\epsilon$-greedy: a random action with probability $\epsilon$, <span class="nb">decreasing over time</span>.</div>
+    </div>
+
+    <div class="part" data-part="c">
+      <div class="q">(c) SARSA uses the action $a'$ that the agent actually takes next:
+        $$Q(s,a)\leftarrow Q(s,a)+\alpha\big(R(s')+\gamma Q(s',a')-Q(s,a)\big).$$
+        In the last move of (b), $(1,\text{right})\to2$, suppose the agent next takes $a'=\text{left}$ in cell $2$ to explore.
+        <span class="qi">(i) What would SARSA give for $Q(1,\text{right})$?</span>
+        <span class="qi">(ii) Why is Q-learning called off-policy?</span>
+        <div class="recall"><span class="src">From (b):</span>Just before the move $(1,\text{right})\to2$, with $\alpha=\gamma=\tfrac12$:$$Q(1,\text{right})=0,\qquad Q(2,\text{left})=1,\qquad Q(2,\text{right})=\tfrac52$$</div></div>
+      <div class="item"><b>Solution. (i)</b> Substitute $s=1$, $a=\text{right}$, $s'=2$, $a'=\text{left}$:
+        $$\begin{aligned}Q(s,a)&amp;\leftarrow{\color{#1d6fa5}Q(s,a)}+\alpha\big({\color{#1f7a5c}R(s')}+\gamma{\color{#c98a00}Q(s',a')}-{\color{#1d6fa5}Q(s,a)}\big)\\Q(1,\text{right})&amp;\leftarrow{\color{#1d6fa5}0}+\tfrac12\big({\color{#1f7a5c}0}+\tfrac12\cdot{\color{#c98a00}1}-{\color{#1d6fa5}0}\big)=\tfrac14\end{aligned}$$</div>
+      <div class="item">Q-learning has the max in place of $Q(2,\text{left})$, so in (b) it got
+        $$Q(1,\text{right})\leftarrow{\color{#1d6fa5}0}+\tfrac12\big({\color{#1f7a5c}0}+\tfrac12\max({\color{#c98a00}1},{\color{#1d6fa5}\tfrac52})-{\color{#1d6fa5}0}\big)=\tfrac58$$</div>
+      <div class="item">Exploring left in cell $2$ lowers SARSA's value of $(1,\text{right})$: $\tfrac14$ instead of $\tfrac58$.</div>
+      <div class="item"><b>(ii)</b> SARSA uses $Q(s',a')$ of the action actually taken, exploring moves included. So it learns the value of the policy it follows (<span class="nb">on-policy</span>).</div>
+      <div class="item">Q-learning uses $\max_{a'}Q(s',a')$, whatever the agent does next. So it learns the value of the greedy policy, even while exploring (<span class="nb">off-policy</span>).</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- The full working behind each expandable phrase (⌘-click it) -->
+<div id="more-store" hidden>
+  <div data-more="mc">
+    <b>Monte Carlo, in general.</b> State $s$, visited $N$ times, with returns $G_1(s),\dots,G_N(s)$. Each visit updates
+    $$V(s)\leftarrow V(s)+\alpha\big(G_i(s)-V(s)\big)$$
+    Batch: one sweep adds the updates of all visits:
+    $$V_{\text{new}}(s)=V(s)+\alpha\sum_{i=1}^N\big(G_i(s)-V(s)\big)$$
+    Nothing changes when
+    $$\sum_{i=1}^N\big(G_i(s)-V(s)\big)=0\iff\sum_{i=1}^N G_i(s)=N\,V(s)\iff V(s)=\frac1N\sum_{i=1}^N G_i(s)=\bar G(s)$$
+    It gets there: subtract $\bar G(s)$ from both sides of the sweep,
+    $$V_{\text{new}}(s)-\bar G(s)=(1-\alpha N)\big(V(s)-\bar G(s)\big)$$
+    small $\alpha$ ($0&lt;\alpha N&lt;2$) $\Rightarrow$ the gap to the mean shrinks every sweep.<br>
+    One episode at a time, $\alpha=\tfrac1n$ at the $n$-th visit: if $V_{n-1}$ is the mean of $G_1,\dots,G_{n-1}$, then
+    $$V_n=V_{n-1}+\tfrac1n\big(G_n-V_{n-1}\big)=\frac{(n-1)V_{n-1}+G_n}{n}=\frac{G_1+\dots+G_n}{n}$$
+  </div>
+  <div data-more="batch2">
+    <b>For comparison: batch TD(0) on the same four moves.</b>
+        Sweep $1\to2$, $2\to3$, $3\to3$, $3\to3$ until nothing changes: as in 1(b), $V(s)$ is the mean of ${\color{#1d6fa5}R(s')+\gamma V(s')}$ over the visits of $s$:
+        $$\begin{aligned}V(3)&={\color{#1d6fa5}5+\tfrac12V(3)}&&\Rightarrow\ V(3)=10\\ V(2)&={\color{#1d6fa5}5+\tfrac12V(3)}&&\Rightarrow\ V(2)=10\\ V(1)&={\color{#1d6fa5}0+\tfrac12V(2)}&&\Rightarrow\ V(1)=5\end{aligned}$$
+        $\Rightarrow$ $V=(5,\,10,\,10)$, the value of $\pi_R$ ($=V^*$ in Problem 3). The four updates are still far from it.
+  </div>
+  <div data-more="td">
+    <b>Batch TD(0), in general.</b> State $s$, visited $N$ times; the $i$-th visit goes to $s'_i$. Each visit updates
+    $$V(s)\leftarrow V(s)+\alpha\big(R(s'_i)+\gamma V(s'_i)-V(s)\big)$$
+    One sweep adds the updates of all visits $\Rightarrow$ nothing changes when, for each $s$,
+    $$\sum_{i=1}^N\big(R(s'_i)+\gamma V(s'_i)-V(s)\big)=0\iff V(s)=\frac1N\sum_{i=1}^N\big(R(s'_i)+\gamma V(s'_i)\big)$$
+    <hr>
+    <b>For (c): the model behind it.</b> Group the visits by the next state $s'$, reached $N(s\to s')$ times:
+    $$V(s)=\underbrace{\frac1N\sum_{i=1}^N R(s'_i)}_{\hat R(s):\ \text{mean reward}}+\gamma\sum_{s'}\underbrace{\frac{N(s\to s')}{N}}_{\hat P(s'\mid s)}V(s')$$
+    $=$ the Bellman equation of the model estimated from the data (maximum likelihood). Unlike Monte Carlo, $V$ is on both sides:
+    the equations of all states are solved together, a linear system,
+    $$V=\hat R+\gamma\hat P\,V\iff V=(I-\gamma\hat P)^{-1}\hat R$$
+    Here a chain: first $B$, then $A$.
+  </div>
+</div>
+
+<nav id="toc" aria-label="Contents">
+  <button id="toc-btn" aria-label="Contents"><svg viewBox="0 0 18 14"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <div id="toc-panel"></div>
+</nav>
+<div class="progress"><div id="bar"></div></div>
+<div class="nav"><button id="fs" aria-label="Full screen" title="Full screen (F)"></button><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+
+<script>
+const sum = a => a.reduce((s, v) => s + v, 0);
+
+// ---------- The corridor: cells 0, 1, 2 (written 1, 2, 3); a move into a wall keeps the agent in place ----------
+const R = [2, 0, 5], GAM = 0.5;
+const nxt = (s, a) => Math.max(0, Math.min(2, s + (a === 'L' ? -1 : 1)));
+const TDMOVES = [[0, 1], [1, 2], [2, 2], [2, 2], [0, 1]];  // Problem 2(a) and (b)
+const TDV = [[0, 0, 0]];
+TDMOVES.forEach(([s, t]) => { const V = TDV[TDV.length - 1].slice(); V[s] += 0.5 * (R[t] + GAM * V[t] - V[s]); TDV.push(V); });
+// TDV[4] = (0, 5/2, 35/8), TDV[5] = (5/8, 5/2, 35/8)
+const qi = (s, a) => 2 * s + (a === 'R' ? 1 : 0);          // Q as [Q(1,L), Q(1,R), Q(2,L), Q(2,R), Q(3,L), Q(3,R)]
+const QSTAR = [9 / 2, 5, 9 / 2, 10, 5, 10];
+const QMOVES = [[1, 'R'], [2, 'L'], [1, 'L'], [0, 'R']];  // Problem 3(b)
+const QV = [[0, 0, 0, 0, 0, 0]];
+QMOVES.forEach(([s, a]) => {
+  const Q = QV[QV.length - 1].slice(), t = nxt(s, a);
+  Q[qi(s, a)] += 0.5 * (R[t] + GAM * Math.max(Q[2 * t], Q[2 * t + 1]) - Q[qi(s, a)]);
+  QV.push(Q);
+});
+const QSARSA = QV[4].slice(); QSARSA[qi(0, 'R')] = 0.5 * (R[1] + GAM * QV[3][qi(1, 'L')]); // = 1/4
+
+// ---------- Steps: [slide, part, number of items shown, figure] ----------
+// A figure state may also carry p, the number of formula pieces \htmlClass{s<slide><part>-k}{…} shown (all if p is missing),
+// and hl, the pieces marked grey. Each click shows one more item or one more piece.
+const reveal = (slide, part, figs, from = 0) => figs.map((f, k) => [slide, part, from + k, f]);
+const at = (slide, part, shown, figs) => figs.map(f => [slide, part, shown, f]); // sub-steps inside the last item shown
+const T2 = { V: [0, 0, 0] };
+const mv2 = i => ({ V: TDV[i + 1], mv: i });
+const QB = 60;                                                                   // bar scale in 3(b) and (c)
+const QR = n => ({ Q: QSTAR.map((x, i) => ((i >> 1) < n ? x : 0)), rows: n });  // 3(a): the first n rows of Q*
+const T3 = { Q: QV[0], S: QB };
+const mv3 = i => ({ Q: QV[i + 1], mv: i, S: QB });
+const F1 = { mc: 2, td: 2 }, G3 = { Q: QV[4], S: QB, greedy: 'RRL' }, SA = { Q: QSARSA, S: QB, mv: 3, sarsa: 1 };
+const steps = [
+  [0, null, 0],
+  // 1(a): Monte Carlo, one bar per value
+  ...reveal(1, 'a', [{}, {}, { mc: 1, ep: 'mcA' }, { mc: 2, ep: 'mcB' }]),
+  // 1(b): the closed formula, then V(B), then V(A); the figure marks the transitions used
+  ...reveal(1, 'b', [{ mc: 2 }, { mc: 2 }, { mc: 2, td: 1, ep: 'tdB' }, { ...F1, ep: 'tdA' }]),
+  // 1(c): which to trust; the maximum likelihood model replaces the episodes
+  ...reveal(1, 'c', [F1, F1, { ...F1, ring: 1 }, { ...F1, model: 1 }, { ...F1, model: 1 }]),
+  // 2(a): the rule, then one update per click
+  ...reveal(2, 'a', [T2, T2, { ...mv2(0), p: 0 }]),
+  ...at(2, 'a', 2, [{ ...mv2(1), p: 1 }, { ...mv2(2), p: 2 }, { ...mv2(3), p: 3 }]),
+  ...reveal(2, 'a', [{ V: TDV[4] }], 3),
+  // 2(b): the second visit of cell 1
+  ...reveal(2, 'b', [{ V: TDV[4] }, mv2(4), mv2(4), mv2(4)]),
+  // 3(a): Q* from V*, one row (cell) per click, then the maxima and the policy
+  ...reveal(3, 'a', [{ ...QR(0), p: 0 }, { ...QR(0), p: 0 }]),
+  ...at(3, 'a', 1, [{ ...QR(0), p: 1 }]),
+  ...reveal(3, 'a', [{ ...QR(1), p: 1 }], 2),
+  ...at(3, 'a', 2, [{ ...QR(2), p: 2 }, { ...QR(3), p: 3 }]),
+  ...reveal(3, 'a', [{ Q: QSTAR, max: 1 }, { Q: QSTAR, max: 1, greedy: 'RRR' }], 3),
+  // 3(b): the rule, then one Q-learning update per click, then the greedy actions
+  ...reveal(3, 'b', [{ ...T3, p: 0 }, { ...T3, p: 0 }, { ...mv3(0), p: 0 }]),
+  ...at(3, 'b', 2, [{ ...mv3(1), p: 1 }, { ...mv3(2), p: 2 }, { ...mv3(3), p: 3 }]),
+  ...reveal(3, 'b', [G3, { ...G3, never: 1 }], 3),
+  // 3(c): the last move again, from Q(1, right) = 0: SARSA's update reads Q(2, left), Q-learning's reads both values of cell 2 (max)
+  ...reveal(3, 'c', [{ Q: QV[3], S: QB }, { ...SA, useL2: 1 }, { ...SA, readMax: 1 }, SA, SA, SA]),
+];
+
+// ---------- Palette and labels ----------
+// University of Bern red, with a blue and an ochre that stay distinct under colour-vision deficiency.
+// Blue is the action right (and TD), ochre is the action left (and Monte Carlo).
+const BLUE = '#1d6fa5', RED = '#d6002b', OCHRE = '#c98a00', ACOL = { L: OCHRE, R: BLUE };
+const INK = '#1f1f1f', MUTED = '#555555', HAIR = '#d6d6d6', AXIS = '#b3b3b3';
+
+// Small TeX-like labels in SVG: $…$ is math (letters in KaTeX's math italic), and _x and ^{…} are sub- and superscripts.
+const LETTER = /[A-Za-zα-ωϕϵ]/;
+function tex(s, fs) {
+  let out = '', math = false, shift = 0, run = '', key = '', dx = 0;
+  const flush = () => {
+    if (!run) return;
+    const [it, size, target] = key.split('|'), dy = +(target - shift).toFixed(2);
+    shift = +target;
+    out += `<tspan${it === '1' ? ' class="mi"' : ''}${+size !== fs ? ` font-size="${size}"` : ''}${dx ? ` dx="${dx.toFixed(2)}"` : ''}${dy ? ` dy="${dy}"` : ''}>${run}</tspan>`;
+    run = ''; dx = 0;
+  };
+  const put = (ch, it, size, target) => {
+    const k = `${it ? 1 : 0}|${size}|${target}`;
+    if (k !== key) { flush(); key = k; }
+    run += ch;
+  };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '$') { math = !math; continue; }
+    if (c === '′') { put(c, false, +(0.8 * fs).toFixed(1), +(-0.3 * fs).toFixed(1)); continue; } // a prime sits high, as in a′
+    if (math && (c === '_' || c === '^')) {
+      const prev = s[i - 1] || '';
+      let g = s[++i];
+      if (g === '{') { const e = s.indexOf('}', i); g = s.slice(i + 1, e); i = e; }
+      if (c === '^' && LETTER.test(prev)) { flush(); dx = 0.08 * fs; } // room for the slant of an italic letter
+      const star = g === '*'; // the star glyph already sits high
+      for (const ch of g) put(ch, LETTER.test(ch), +((star ? 0.85 : 0.7) * fs).toFixed(1), +(c === '_' ? 0.22 * fs : (star ? -0.06 : -0.42) * fs).toFixed(1));
+    } else put(c, math && LETTER.test(c), fs, 0);
+  }
+  flush();
+  return out;
+}
+const f1 = v => +v.toFixed(1);
+const num = (x, d) => x.toFixed(d).replace('-', '−');
+const label = (x, y, s, { fs = 24, fill = INK, anchor = 'start', fw = 0 } = {}) =>
+  `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs}" fill="${fill}" text-anchor="${anchor}"${fw ? ' font-weight="bold"' : ''}>${tex(s, fs)}</text>`;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+function fr(v) { // 4.5 → 9/2, 0.625 → 5/8
+  for (const d of [1, 2, 4, 8, 16, 32, 64, 3, 5, 6]) {
+    const n = Math.round(v * d);
+    if (Math.abs(n / d - v) < 1e-9) { const g = gcd(Math.abs(n), d) || 1, a = Math.abs(n) / g, b = d / g; return (n < 0 ? '−' : '') + (b === 1 ? a : `${a}/${b}`); }
+  }
+  return num(v, 2);
+}
+
+// ---------- Drawing helpers ----------
+// Each figure is drawn as named layers; a layer that was not there before fades in when stepping forward.
+function paint(el, layers, fade) {
+  const born = el._born || new Map(), now = performance.now(), next = new Map();
+  el.innerHTML = layers.map(([k, s]) => {
+    const b = born.has(k) ? born.get(k) : (fade ? now : -1e9), age = now - b;
+    next.set(k, b);
+    return `<g${age < 450 ? ` class="fade" style="animation-delay:${-Math.round(age)}ms"` : ''}>${s}</g>`;
+  }).join('');
+  el._born = next;
+}
+const seg = ([x1, y1, x2, y2], col, w, extra = '') =>
+  `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const dot = (x, y, r, fill) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2"/>`;
+const head = (tip, from, col, h) => { // an arrowhead at tip, pointing away from from
+  const L = Math.hypot(tip[0] - from[0], tip[1] - from[1]), ux = (tip[0] - from[0]) / L, uy = (tip[1] - from[1]) / L;
+  const bx = tip[0] - ux * h, by = tip[1] - uy * h, hw = h * 0.42;
+  return `<path d="M${f1(tip[0])} ${f1(tip[1])}L${f1(bx - uy * hw)} ${f1(by + ux * hw)}L${f1(bx + uy * hw)} ${f1(by - ux * hw)}Z" fill="${col}"/>`;
+};
+function arrow([x1, y1], [x2, y2], col, w = 3, h = 14) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  return seg([x1, y1, x2 - ux * (h - 1), y2 - uy * (h - 1)], col, w, 'stroke-linecap="butt"') + head([x2, y2], [x1, y1], col, h);
+}
+function bezArrow(P, col, w = 2.6, h = 12) { // a quadratic or cubic Bézier curve that ends in an arrowhead
+  const at = t => { let q = P; while (q.length > 1) q = q.slice(1).map((p, i) => [q[i][0] + (p[0] - q[i][0]) * t, q[i][1] + (p[1] - q[i][1]) * t]); return q[0]; };
+  const end = P[P.length - 1];
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2, b = at(m); if (Math.hypot(end[0] - b[0], end[1] - b[1]) > 0.8 * h) lo = m; else hi = m; }
+  const sub = []; let q = P; sub.push(q[0]);   // the curve on [0, lo], by de Casteljau
+  while (q.length > 1) { q = q.slice(1).map((p, i) => [q[i][0] + (p[0] - q[i][0]) * lo, q[i][1] + (p[1] - q[i][1]) * lo]); sub.push(q[0]); }
+  const pt = p => `${f1(p[0])} ${f1(p[1])}`;
+  return `<path d="M${pt(sub[0])}${sub.length === 3 ? 'Q' : 'C'}${sub.slice(1).map(pt).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}"/>`
+    + head(end, sub[sub.length - 1], col, h);
+}
+const barPath = (x, w, y0, y1, r = 4) => { // a bar from the baseline y0 up to y1, with rounded top corners
+  const h = y0 - y1, rr = Math.min(r, h, w / 2);
+  if (h < 0.5) return '';
+  return `M${f1(x)} ${f1(y0)}V${f1(y1 + rr)}Q${f1(x)} ${f1(y1)} ${f1(x + rr)} ${f1(y1)}H${f1(x + w - rr)}Q${f1(x + w)} ${f1(y1)} ${f1(x + w)} ${f1(y1 + rr)}V${f1(y0)}Z`;
+};
+const swatch = (x, y, col, dashed) => dashed
+  ? `<rect x="${x + 1}" y="${y + 1}" width="24" height="14" rx="2" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="5 3"/>`
+  : `<rect x="${x}" y="${y}" width="26" height="16" rx="3" fill="${col}"/>`;
+const ringBox = (x, y, w, h) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="5" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+function tweener() { // eases a list of numbers to a target and re-renders on every frame
+  let raf = 0, timer = 0, cur = null;
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+  return {
+    stop,
+    go(to, animate, render) { // render(values, fade, done)
+      stop();
+      const same = cur && cur.length === to.length && cur.every((c, i) => c === to[i]);
+      if (!animate || !cur || cur.length !== to.length || same || document.hidden) { cur = to.slice(); render(cur, animate, true); return; }
+      const from = cur.slice(), t0 = performance.now(), dur = 750;
+      const end = () => { cancelAnimationFrame(raf); clearTimeout(timer); cur = to.slice(); render(cur, false, true); };
+      render(from, true, false);
+      const frame = now => {
+        const t = Math.min(1, (now - t0) / dur), e = ease(t);
+        if (t >= 1) { end(); return; }
+        cur = from.map((f, i) => f + (to[i] - f) * e); render(cur, false, false);
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      timer = setTimeout(end, dur + 100);
+    },
+  };
+}
+
+// ---------- The corridor (title, Problems 2 and 3): cells, rewards, values as bars above ----------
+const KC = { X0: 95, CW: 170, Y0: 318, CH: 86, BASE: 258, S: 19 };
+const cxC = j => KC.X0 + (j + 0.5) * KC.CW, byC = v => KC.BASE - v * KC.S;
+function corridor() {
+  const { X0, CW, Y0, CH, BASE } = KC;
+  let s = seg([X0 - 8, BASE, X0 + 3 * CW + 8, BASE], AXIS, 1.6, 'stroke-linecap="butt"');
+  for (let j = 0; j < 3; j++) s += `<rect x="${X0 + j * CW}" y="${Y0}" width="${CW}" height="${CH}" fill="#fff" stroke="${INK}" stroke-width="2"/>`
+    + label(X0 + j * CW + 8, Y0 + 20, String(j + 1), { fs: 17, fill: MUTED })
+    + label(cxC(j), Y0 + CH + 32, `$R$ = ${R[j]}`, { fs: 22, fill: MUTED, anchor: 'middle' });
+  return s;
+}
+const tint = (j, col) => `<rect x="${KC.X0 + j * KC.CW + 1}" y="${KC.Y0 + 1}" width="${KC.CW - 2}" height="${KC.CH - 2}" fill="${col}" fill-opacity="0.13"/>`;
+const actArrow = (j, a, len = 74) => { const cx = cxC(j), cy = KC.Y0 + KC.CH / 2 + 6;
+  return a === 'L' ? arrow([cx + len / 2, cy], [cx - len / 2, cy], ACOL.L, 3.5, 15) : arrow([cx - len / 2, cy], [cx + len / 2, cy], ACOL.R, 3.5, 15); };
+function moveArc(s, t, col) { // the move s → s′ as an arc above the cells; a move into the wall loops back
+  const y = KC.Y0 - 6, x = cxC(s);
+  if (s === t) return bezArrow([[x + 16, y], [x + 76, y - 62], [x - 76, y - 62], [x - 16, y]], col);
+  const d = t > s ? 1 : -1;
+  return bezArrow([[x + 14 * d, y], [(x + cxC(t)) / 2, y - 84], [cxC(t) - 14 * d, y]], col);
+}
+
+// ---------- Title: the corridor, its rewards, and the two actions in every cell (nothing solved yet) ----------
+(() => {
+  const X0 = 65, CW = 190, Y0 = 150, CH = 140, cx = j => X0 + (j + 0.5) * CW;
+  let s = '';
+  for (let j = 0; j < 3; j++) s += `<rect x="${X0 + j * CW}" y="${Y0}" width="${CW}" height="${CH}" fill="#fff" stroke="${INK}" stroke-width="2"/>`
+    + label(X0 + j * CW + 8, Y0 + 27, String(j + 1), { fs: 24, fill: MUTED });
+  s += R.map((r, j) => label(cx(j), Y0 + 66, `$R$ = ${r}`, { fs: 34, anchor: 'middle' })).join('');
+  s += [0, 1, 2].map(j => arrow([cx(j) - 10, Y0 + 104], [cx(j) - 66, Y0 + 104], ACOL.L, 4, 16)
+    + arrow([cx(j) + 10, Y0 + 104], [cx(j) + 66, Y0 + 104], ACOL.R, 4, 16)).join('');
+  s += label(X0 + 1.5 * CW, Y0 + CH + 64, '$γ$ = 1/2', { fs: 30, fill: MUTED, anchor: 'middle' });
+  document.getElementById('fig0').innerHTML = s;
+})();
+
+// ---------- Problem 1: the episodes (or the model they suggest), and the estimates of V(A) and V(B) ----------
+const fig1 = document.getElementById('fig1');
+const COLX = { A: 225, B: 375, E: 520 };
+const node = (x, y, s) => s === 'E'
+  ? `<rect x="${x - 34}" y="${y - 20}" width="68" height="40" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/>` + label(x, y + 7, 'end', { fs: 22, anchor: 'middle' })
+  : `<circle cx="${x}" cy="${y}" r="23" fill="#fff" stroke="${INK}" stroke-width="2"/>` + label(x, y + 9, `$${s}$`, { fs: 26, anchor: 'middle' });
+const edge = (s, t, y, r, col = INK) => { // an arrow and its reward; in colour (thicker, over the ink one) when a solution line uses it
+  const x1 = COLX[s] + 25, x2 = COLX[t] - (t === 'E' ? 36 : 25), xm = (x1 + x2) / 2, on = col !== INK;
+  return arrow([x1, y], [x2, y], col, on ? 4 : 2.5, on ? 14 : 12)
+    + (on ? `<rect x="${xm - 15}" y="${y - 31}" width="30" height="25" fill="#fff"/>` : '')
+    + label(xm, y - 10, String(r), { fs: 22, anchor: 'middle', fill: col, fw: on });
+};
+const EPIS = [[[['A', 'B', 0], ['B', 'E', 0]]], [[['B', 'E', 1]]], [[['B', 'E', 1]]], [[['B', 'E', 1]]], [[['B', 'E', 0]]]]
+  .map(([tr], i) => [`Episode ${i + 1}`, 32 + 54 * i, tr]); // one row per episode
+function episodes() {
+  return EPIS.map(([name, y, tr]) => label(0, y + 7, name, { fs: 22, fill: MUTED })
+    + tr.map(([s, t, r]) => edge(s, t, y, r)).join('') + [...new Set(tr.flatMap(([s, t]) => [s, t]))].map(s => node(COLX[s], y, s)).join('')).join('');
+}
+// The arrows that the current solution line uses, and the return each row gives:
+// mcA, mcB: Monte Carlo's returns from A and from B (ochre); tdB, tdA: the transitions TD uses from B and from A (blue)
+function epMark(mode) {
+  const col = mode[0] === 'm' ? OCHRE : BLUE, from = mode[2];
+  let s = '';
+  EPIS.forEach(([, y, tr], i) => tr.forEach(([a, b, r]) => {
+    if (mode === 'mcA' ? i === 0 : a === from) s += edge(a, b, y, r, col);
+  }));
+  const G = (i, st, g) => label(COLX.E + 46, EPIS[i][1] + 7, `$G_${i + 1}(${st})$ = ${g}`, { fs: 21, fill: col });
+  if (mode === 'mcA') s += G(0, 'A', 0);
+  if (mode === 'mcB') EPIS.forEach(([, , tr], i) => { s += G(i, 'B', tr[tr.length - 1][2]); });
+  if (mode === 'tdA') s += label(COLX.E + 46, EPIS[0][1] + 7, '0 + V(B) = 3/5', { fs: 20, fill: col });
+  return s;
+}
+function model() { // A → B always; B → end with reward 1 in 3/5 of the cases
+  const y = 140, xb = COLX.B, xe = COLX.E;
+  return label(0, 24, 'maximum likelihood model of the data', { fs: 22, fill: MUTED })
+    + arrow([COLX.A + 25, y], [xb - 25, y], INK, 2.5, 12) + label((COLX.A + xb) / 2, y - 10, '$R$ = 0', { fs: 22, anchor: 'middle' })
+    + label((COLX.A + xb) / 2, y + 30, 'always', { fs: 22, fill: MUTED, anchor: 'middle' })
+    + bezArrow([[xb + 18, y - 15], [(xb + xe) / 2, y - 78], [xe - 22, y - 21]], INK, 2.5, 12)
+    + bezArrow([[xb + 18, y + 15], [(xb + xe) / 2, y + 78], [xe - 22, y + 21]], INK, 2.5, 12)
+    + label((xb + xe) / 2, y - 56, '3/5:  $R$ = 1', { fs: 22, anchor: 'middle' })
+    + label((xb + xe) / 2, y + 72, '2/5:  $R$ = 0', { fs: 22, anchor: 'middle' })
+    + node(COLX.A, y, 'A') + node(xb, y, 'B') + node(xe, y, 'E');
+}
+const K1 = { BASE: 484, S: 250, BW: 56 };
+function drawFig1(v, fwd) {
+  const { BASE, S, BW } = K1, by = x => BASE - x * S, L = [];
+  const bar = (i, x, col, side) => { const bx = side < 0 ? COLX['AB'[i]] - BW - 2 : COLX['AB'[i]] + 2;
+    return `<path d="${barPath(bx, BW, BASE, by(x))}" fill="${col}"/>` + label(bx + BW / 2, by(x) - 10, fr(x), { fs: 22, anchor: 'middle' }); };
+  L.push(v.model ? ['model', model()] : ['eps', episodes()]);
+  if (v.ep && !v.model) L.push([`ep-${v.ep}`, epMark(v.ep)]);
+  L.push(['axes1', seg([COLX.A - 90, BASE, COLX.B + 90, BASE], AXIS, 1.6, 'stroke-linecap="butt"')
+    + label(COLX.A, BASE + 34, '$V(A)$', { fs: 24, anchor: 'middle' }) + label(COLX.B, BASE + 34, '$V(B)$', { fs: 24, anchor: 'middle' })]);
+  if (v.mc) L.push(['legMC', swatch(490, BASE - 150, OCHRE) + label(526, BASE - 135, 'Monte Carlo', { fs: 22 })], ['mcA', bar(0, 0, OCHRE, -1)]);
+  if (v.mc > 1) L.push(['mcB', bar(1, 3 / 5, OCHRE, -1)]);
+  if (v.td) L.push(['legTD', swatch(490, BASE - 114, BLUE) + label(526, BASE - 99, 'batch TD', { fs: 22 })], ['tdB', bar(1, 3 / 5, BLUE, 1)]);
+  if (v.td > 1) L.push(['tdA', bar(0, 3 / 5, BLUE, 1)]);
+  if (v.ring) L.push(['ring', ringBox(COLX.A - BW - 9, BASE - 40, BW + 14, 48)]);
+  paint(fig1, L, fwd);
+}
+
+// ---------- Problem 2: V as bars over the corridor, the true values dashed, the move of each update ----------
+const fig2 = document.getElementById('fig2'), tw2 = tweener();
+const S2 = 34, by2 = x => KC.BASE - x * S2; // V stays below 5 here
+function drawFig2(v, fwd) {
+  tw2.go(v.V, fwd, (V, fade, done) => {
+    const L = [], m = v.mv !== undefined ? TDMOVES[v.mv] : null;
+    L.push(['corr', corridor()]);
+    if (m) L.push([`tint${v.mv}`, tint(m[0], BLUE)]);
+    L.push(['pol', [0, 1, 2].map(j => actArrow(j, 'R')).join('')]);
+    if (m) L.push([`mv${v.mv}`, moveArc(m[0], m[1], INK)]);
+    L.push(['key', swatch(0, 12, BLUE) + label(36, 27, '$V(s)$', { fs: 22 })]);
+    L.push(['bars', [0, 1, 2].map(j => `<path d="${barPath(cxC(j) - 42, 84, KC.BASE, by2(V[j]))}" fill="${BLUE}" fill-opacity="0.85"/>`).join('')]);
+    [0, 1, 2].forEach(j => { if (done || V[j] === v.V[j]) L.push([`vl${j}:${fr(v.V[j])}`, label(cxC(j), by2(V[j]) - 10, fr(V[j]), { fs: 24, anchor: 'middle' })]); });
+    paint(fig2, L, fade);
+  });
+}
+
+// ---------- Problem 3: Q(s, left) and Q(s, right) as pairs of bars ----------
+const fig3 = document.getElementById('fig3'), tw3 = tweener(), BW3 = 56;
+const qx = i => cxC(i >> 1) + (i % 2 ? 1 : -BW3 - 1); // left edge of the bar of Q[i]
+function drawFig3(v, fwd) {
+  const S = v.S || KC.S, by = x => KC.BASE - x * S; // Q* goes up to 10 in (a); the learned Q stay below 3 in (b) and (c)
+  tw3.go(v.Q, fwd, (Q, fade, done) => {
+    const L = [], m = v.mv !== undefined ? QMOVES[v.mv] : null, col = i => ACOL[i % 2 ? 'R' : 'L'];
+    const vis = i => v.rows == null || (i >> 1) < v.rows;
+    const bar = i => `<path d="${barPath(qx(i), BW3, KC.BASE, by(Q[i]))}" fill="${col(i)}"/>`;
+    const ring = i => { const top = Math.min(by(Q[i]), KC.BASE - 4) - 34; return ringBox(qx(i) - 5, top, BW3 + 10, KC.BASE - top + 6); };
+    L.push(['corr', corridor()]);
+    L.push(['key', swatch(0, 12, OCHRE) + label(36, 27, 'left', { fs: 22 }) + swatch(100, 12, BLUE) + label(136, 27, 'right', { fs: 22 })]);
+    if (m) L.push([`tint${v.mv}${v.sarsa ? 's' : ''}`, tint(m[0], ACOL[m[1]]) + moveArc(m[0], nxt(m[0], m[1]), ACOL[m[1]])]);
+    if (v.greedy) L.push([`gr${v.greedy}`, [...v.greedy].map((a, j) => actArrow(j, a)).join('')]);
+    if (v.sarsa) L.push(['sarsa', actArrow(1, 'L', 60) + label(cxC(1), KC.Y0 + KC.CH - 10, '$a$′ = left', { fs: 18, fill: MUTED, anchor: 'middle' })]);
+    [0, 1, 2].forEach(c => { if (vis(2 * c)) L.push([`b${c}`, bar(2 * c) + bar(2 * c + 1)]); });
+    Q.forEach((x, i) => { if (vis(i) && (done || x === v.Q[i])) L.push([`ql${i}:${fr(v.Q[i])}`, label(qx(i) + BW3 / 2, by(x) - 9, fr(x), { fs: 20, anchor: 'middle' })]); });
+    if (v.max) L.push(['max', [0, 1, 2].map(s => ring(Q[2 * s + 1] >= Q[2 * s] ? 2 * s + 1 : 2 * s)).join('')]);
+    if (m && (v.readMax || (!v.sarsa && !v.useL2))) { // Q-learning reads both values of the cell the move leads to: a dashed box marked max
+      const t = nxt(m[0], m[1]), top = Math.min(by(Q[2 * t]), by(Q[2 * t + 1]), KC.BASE - 4) - 36;
+      L.push([`read${v.mv}`, `<rect x="${f1(qx(2 * t) - 7)}" y="${f1(top)}" width="${f1(2 * BW3 + 16)}" height="${f1(KC.BASE - top + 7)}" rx="6" fill="none" stroke="${MUTED}" stroke-width="2" stroke-dasharray="6 4"/>`
+        + label(cxC(t), top - 8, 'max', { fs: 19, fill: MUTED, anchor: 'middle' })]);
+    }
+    if (v.useL2) L.push(['ringL2', ring(qi(1, 'L'))]);                       // the SARSA target uses Q(2, left)
+    else if (m && done) L.push([`ring${v.mv}${v.sarsa ? 's' : ''}`, ring(qi(m[0], m[1]))]);
+    if (v.never) L.push(['never', ring(5) + label(qx(5) + BW3 + 12, KC.BASE - 12, 'never tried', { fs: 18 })]);
+    paint(fig3, L, fade);
+  });
+}
+
+// ---------- Contents panel ----------
+const toc = document.getElementById('toc'), panel = document.getElementById('toc-panel');
+const firstStep = (slide, part) => steps.findIndex(s => s[0] === slide && (!part || s[1] === part));
+const link = (label, slide, part) => `<a data-slide="${slide}"${part ? ` data-part="${part}"` : ''}>${label}</a>`;
+panel.innerHTML = link('Start', 0) + '<span></span>' + [...document.querySelectorAll('.slide')].slice(1).map(sl => {
+  const n = +sl.dataset.slide;
+  const parts = [...sl.querySelectorAll('.part')].map(p => link(`(${p.dataset.part})`, n, p.dataset.part)).join('');
+  return link(sl.querySelector('h1').textContent, n) + `<span class="parts">${parts}</span>`;
+}).join('');
+const openToc = on => toc.classList.toggle('open', on);
+const tocBtn = document.getElementById('toc-btn');
+tocBtn.addEventListener('mouseenter', () => openToc(true));
+tocBtn.addEventListener('click', () => { openToc(true); tocBtn.blur(); });
+toc.addEventListener('mouseleave', () => openToc(false));
+document.addEventListener('click', e => { if (!toc.contains(e.target)) openToc(false); });
+panel.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a) { go(firstStep(+a.dataset.slide, a.dataset.part)); openToc(false); }
+});
+
+// ---------- Pieces of formulas that appear one click at a time ----------
+function showPiece(c, on, fade) { // every \htmlClass{c}{…} hidden or shown (both sides of a row can share c), with a short fade when it appears
+  document.querySelectorAll('.' + c).forEach(el => {
+    const was = !el.classList.contains('off');
+    el.classList.toggle('off', !on);
+    el.classList.remove('anim');
+    if (fade && on && !was) { void el.offsetWidth; el.classList.add('anim'); }
+  });
+}
+const markPieces = (slide, H) => document.querySelectorAll(`.slide[data-slide="${slide}"] .enclosing`)
+  .forEach(el => el.classList.toggle('hl', H.some(c => el.classList.contains(c))));
+function setPieces(slide, part, v, fade) { // pieces s<slide><part>-1, -2, …: the first v.p are shown (all if v.p is missing)
+  for (let k = 1; document.querySelector(`.s${slide}${part}-${k}`); k++) showPiece(`s${slide}${part}-${k}`, v?.p == null || k <= v.p, fade);
+  markPieces(slide, v?.hl || []);
+}
+
+// ---------- Navigation ----------
+// › / Space / → : next      ‹ / ← : back      0–4 : jump to a problem      F : fullscreen      (presenter tools below: ? lists them)
+let cur = 0;
+let fitting = false; // true while fitSlides steps through the deck: the card and the marks stay
+function go(k) {
+  const next = Math.max(0, Math.min(steps.length - 1, k));
+  const forward = next === cur + 1 && steps[cur][0] === steps[next][0] && steps[cur][1] === steps[next][1]; // animate only one step forward within a part
+  cur = next;
+  const [slide, part, shown, fig] = steps[cur];
+  document.querySelectorAll('.slide').forEach(sl => {
+    const on = +sl.dataset.slide === slide;
+    sl.classList.toggle('current', on);
+    if (!on) return;
+    sl.querySelectorAll('.part').forEach(el => {
+      const here = el.dataset.part === part;
+      el.classList.toggle('current', here);
+      if (here) el.querySelectorAll('.item').forEach((it, j) => it.classList.toggle('shown', j < shown));
+    });
+  });
+  panel.querySelectorAll('a').forEach(a => a.classList.toggle('here',
+    +a.dataset.slide === slide && (!a.dataset.part || a.dataset.part === part)));
+  document.getElementById('bar').style.width = (100 * cur / (steps.length - 1)) + '%';
+  if (fig) ({ 1: drawFig1, 2: drawFig2, 3: drawFig3 })[slide](fig, forward);
+  setPieces(slide, part, fig, forward);
+}
+document.getElementById('next').onclick = e => { go(cur + 1); e.target.blur(); };
+document.getElementById('prev').onclick = e => { go(cur - 1); e.target.blur(); };
+// full screen: F, or the button next to ‹ ›, whose corners point in once the deck is full screen
+const fsBtn = document.getElementById('fs');
+const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+const fsIcon = () => {
+  const d = document.fullscreenElement ? 'M6 1v5H1M17 6h-5V1M12 17v-5h5M1 12h5v5' : 'M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5';
+  fsBtn.innerHTML = `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  fsBtn.title = document.fullscreenElement ? 'Leave full screen (F)' : 'Full screen (F)';
+};
+fsIcon();
+fsBtn.hidden = !document.documentElement.requestFullscreen;
+fsBtn.onclick = () => { toggleFs(); fsBtn.blur(); };
+document.addEventListener('fullscreenchange', fsIcon);
+document.addEventListener('keydown', e => {
+  if ([' ', 'ArrowRight', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (/^[0-3]$/.test(e.key)) go(steps.findIndex(s => s[0] === +e.key));
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+
+// ---------- Presenter tools ----------
+// hold ⌘/Ctrl: what expands      ⌘-click: open / close the full working      ⌥-click: a ring that fades      drag: a box (click it to remove)      J / K: previous / next colour
+// D: pen      L: laser pointer      C: clear      ?: these keys      mouse on the middle of the right edge: a panel with the same tools
+(() => {
+  const COLORS = [['#c98a00', 'ochre'], ['#d6002b', 'red'], ['#1d6fa5', 'blue'], ['#2e8540', 'green'], ['#1f1f1f', 'black']];
+  let ci = 0, mx = -40, my = -40;
+  const col = () => COLORS[ci][0];
+  const root = document.documentElement, on = m => root.classList.contains(m);
+  const marks = document.createElement('div'); marks.id = 'marks'; marks.innerHTML = '<svg></svg>';
+  const ink = marks.querySelector('svg');
+  const laser = document.createElement('div'); laser.id = 'laser';
+  const help = document.createElement('div'); help.id = 'tools-help';
+  help.innerHTML = '<b>hold ⌘</b>what expands<br><b>⌘-click</b>open / close it<br><b>× / Esc</b>close the card<br><b>⌥-click</b>highlight<br><b>drag</b>box (click it to remove)<br><b>J / K</b>previous / next colour<br>'
+    + '<b>D</b>pen on / off<br><b>L</b>laser on / off<br><b>C</b>clear<br><b>F</b>full screen<br><b>right edge</b>panel with these tools';
+  const edge = document.createElement('div'); edge.id = 'tools-edge';
+  const panel = document.createElement('div'); panel.id = 'tools-panel';
+  const icon = d => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  panel.innerHTML = COLORS.map(([c, name], i) => `<button class="sw" data-i="${i}" style="--mc:${c}" title="${name} (J / K)" aria-label="${name}"></button>`).join('')
+    + '<hr>'
+    + `<button class="tg" data-mode="pen" title="pen (D)" aria-label="pen">${icon('<path d="M3 15l1-4 8-8 3 3-8 8-4 1z"/><path d="M10 5l3 3"/>')}</button>`
+    + `<button class="tg" data-mode="laser" title="laser (L)" aria-label="laser">${icon('<circle cx="9" cy="9" r="3" fill="currentColor"/><circle cx="9" cy="9" r="6.5"/>')}</button>`
+    + `<button data-clear title="clear (C)" aria-label="clear">${icon('<path d="M4 4l10 10M14 4L4 14"/>')}</button>`;
+  const now = document.createElement('div'); now.id = 'mark-now';
+  const card = document.createElement('div'); card.id = 'more-card';
+  document.body.append(marks, laser, help, now, edge, panel, card);
+  let moreAt = null; // the phrase whose card is open
+  const closeMore = () => { // the marks made on the card go with it
+    card.classList.remove('on'); moreAt?.classList.remove('open'); moreAt = null;
+    marks.querySelectorAll('[data-card]').forEach(el => el.remove());
+  };
+  card.addEventListener('click', e => { if (e.target.closest('.more-x')) closeMore(); });
+  const openMore = el => { // the card goes under the phrase, or above it if there is no room below
+    const id = el.dataset.more || [...el.classList].find(c => c.startsWith('more-'))?.slice(5); // inside a formula: \htmlClass{more more-id}
+    const body = document.querySelector(`#more-store [data-more="${id}"]`);
+    if (!body) return;
+    closeMore();
+    card.replaceChildren(...[...body.childNodes].map(c => c.cloneNode(true)));
+    const x = document.createElement('button'); x.className = 'more-x'; x.title = 'close (Esc)'; x.setAttribute('aria-label', 'close'); x.textContent = '×';
+    card.append(x);
+    card.style.fontSize = getComputedStyle(el).fontSize;
+    card.classList.add('on'); el.classList.add('open'); moreAt = el;
+    const r = el.getBoundingClientRect(), it = (el.closest('.item') || el).getBoundingClientRect(); // below the whole line, so its result stays visible
+    const w = card.offsetWidth, h = card.offsetHeight, pad = 12;
+    let top = it.bottom + 10;
+    if (top + h > innerHeight - pad) top = Math.max(pad, it.top - h - 10);
+    card.style.left = Math.max(pad, Math.min(r.left, innerWidth - w - pad)) + 'px';
+    card.style.top = top + 'px';
+  };
+  const setCmd = v => root.classList.toggle('cmd', v);
+  addEventListener('keydown', e => { if (e.key === 'Meta' || e.key === 'Control') setCmd(true); });
+  addEventListener('keyup', e => { if (e.key === 'Meta' || e.key === 'Control') setCmd(false); });
+  addEventListener('blur', () => setCmd(false));
+  const sync = () => {
+    panel.querySelectorAll('.sw').forEach(b => b.classList.toggle('cur', +b.dataset.i === ci));
+    panel.querySelectorAll('.tg').forEach(b => b.classList.toggle('on', on(b.dataset.mode)));
+  };
+  let nowT = 0;
+  const setColor = i => { // the new colour shows for a moment next to the cursor
+    ci = (i + COLORS.length) % COLORS.length; sync();
+    Object.assign(now.style, { left: mx + 'px', top: my + 'px', background: col() });
+    now.classList.add('on'); clearTimeout(nowT); nowT = setTimeout(() => now.classList.remove('on'), 700);
+  };
+  const toggle = m => { root.classList.toggle(m); sync(); };
+  const openPanel = o => panel.classList.toggle('open', o);
+  edge.addEventListener('mouseenter', () => openPanel(true));
+  edge.addEventListener('mouseleave', e => { if (!panel.contains(e.relatedTarget)) openPanel(false); });
+  panel.addEventListener('mouseleave', e => { if (e.relatedTarget !== edge) openPanel(false); });
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.i != null) setColor(+b.dataset.i);
+    else if (b.dataset.mode) toggle(b.dataset.mode);
+    else clear();
+    b.blur();
+  });
+  sync();
+  const clear = () => { marks.querySelectorAll('.mark-box, .mark-spot').forEach(el => el.remove()); ink.replaceChildren(); };
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('button, a, #toc, .nav, #tools-help, #tools-panel, #tools-edge')) return;
+    if (e.target.classList.contains('mark-box')) { e.target.remove(); e.preventDefault(); return; }
+    if (e.metaKey || e.ctrlKey) { // open or close the full working of the phrase under the mouse
+      const m = e.target.closest('.more');
+      if (m) { if (m === moreAt) closeMore(); else openMore(m); }
+      e.preventDefault(); return;
+    }
+    const onCard = !!moreAt && !!e.target.closest('#more-card'); // the card stays open: boxes, pen and rings work on it too
+    if (e.altKey) { // a ring around what you point at, gone after a moment
+      const r = document.createElement('div'); r.className = 'mark-spot'; r.style.setProperty('--mc', col());
+      if (onCard) r.dataset.card = 1;
+      r.style.left = e.pageX + 'px'; r.style.top = e.pageY + 'px';
+      r.addEventListener('animationend', () => r.remove());
+      marks.append(r); e.preventDefault(); return;
+    }
+    drag = { x: e.pageX, y: e.pageY, el: null, pts: [[e.pageX, e.pageY]], card: onCard };
+    if (on('pen')) {
+      drag.el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      drag.el.setAttribute('stroke', col());
+      if (onCard) drag.el.dataset.card = 1;
+      ink.append(drag.el); root.classList.add('marking'); e.preventDefault();
+    }
+  });
+  document.addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY; laser.style.left = mx + 'px'; laser.style.top = my + 'px';
+    setCmd(e.metaKey || e.ctrlKey);
+    if (!drag) return;
+    if (on('pen')) {
+      drag.pts.push([e.pageX, e.pageY]);
+      drag.el.setAttribute('d', 'M' + drag.pts.map(q => q.join(' ')).join('L'));
+      return;
+    }
+    const w = e.pageX - drag.x, h = e.pageY - drag.y;
+    if (!drag.el) { // a box once the mouse has moved a little, so a plain click stays a click
+      if (Math.hypot(w, h) < 8) return;
+      drag.el = document.createElement('div'); drag.el.className = 'mark-box'; drag.el.style.setProperty('--mc', col());
+      if (drag.card) drag.el.dataset.card = 1;
+      marks.append(drag.el); root.classList.add('marking');
+    }
+    getSelection().removeAllRanges();
+    Object.assign(drag.el.style, { left: Math.min(e.pageX, drag.x) + 'px', top: Math.min(e.pageY, drag.y) + 'px', width: Math.abs(w) + 'px', height: Math.abs(h) + 'px' });
+  });
+  addEventListener('pointerup', () => { drag = null; root.classList.remove('marking'); });
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'd') toggle('pen');
+    else if (k === 'l') toggle('laser');
+    else if (k === 'j') setColor(ci - 1);
+    else if (k === 'k') setColor(ci + 1);
+    else if (k === 'c') clear();
+    else if (k === 'escape') { if (moreAt) closeMore(); else clear(); }
+    else if (k === '?') help.classList.toggle('on');
+  });
+  const go0 = go; // marks belong to the slide they were made on
+  go = k => { if (fitting) return go0(k); const sl = steps[cur][0]; go0(k); closeMore(); if (steps[cur][0] !== sl) clear(); };
+})();
+
+go(0);
+
+// One text size per slide, the largest at which every step of the slide fits the screen:
+// nothing moves between clicks, nothing falls off the bottom or the side. Phones scroll instead.
+function fitSlides() {
+  const slides = [...document.querySelectorAll('.slide')], keep = cur;
+  fitting = true;
+  if (innerWidth <= 900) { slides.forEach(sl => sl.style.removeProperty('--fit')); fitting = false; return; }
+  const over = sl => { // > 1: the slide does not fit
+    const top = sl.getBoundingClientRect().top, room = 0.97 * innerHeight - top;
+    let r = 0;
+    for (const el of [sl, ...sl.children])
+      r = Math.max(r, (el.getBoundingClientRect().top - top + el.scrollHeight) / room, el.scrollWidth / Math.max(1, el.clientWidth));
+    return r;
+  };
+  slides.forEach(sl => {
+    const n = +sl.dataset.slide, ks = steps.map((st, k) => st[0] === n ? k : -1).filter(k => k >= 0);
+    let f = 1;
+    sl.style.setProperty('--fit', 1);
+    for (let it = 0; it < 10 && ks.length; it++) {
+      let worst = 0;
+      for (const k of ks) { cur = k; go(k); worst = Math.max(worst, over(sl)); }
+      if (worst <= 1.002) break;
+      f *= 0.99 / worst;
+      sl.style.setProperty('--fit', f.toFixed(4));
+    }
+  });
+  cur = keep; go(keep);
+  fitting = false;
+}
+let fitTimer;
+const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSlides, 150); };
+window.addEventListener('resize', refit);
+
+window.addEventListener('DOMContentLoaded', () => {
+  // keep a comma or full stop on the same line as the inline math before it
+  document.querySelectorAll('.item, .q, .setup').forEach(el => {
+    el.innerHTML = el.innerHTML.replace(/(\$[^$]+\$)([.,;:)]+)/g, '<span class="nw">$1$2</span>');
+  });
+  if (window.renderMathInElement) renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+    trust: ctx => ctx.command === '\\htmlClass', strict: code => (code === 'htmlExtension' ? 'ignore' : 'warn'),
+    macros: { '\\by': '\\overset{\\htmlClass{why}{[\\,#1\\,]}}{=}' }, // \by{fact}: an = sign with [fact] above it
+  });
+  if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
+  refit();
+});
+</script>
+</body>
+</html>
