@@ -71,7 +71,8 @@ ROWS
   </table>
   <p class="note">The slides appear here after each tutorial. In the slides, → and ← step through, and F switches to full screen.</p>
   <h2>Additional exercises</h2>
-  <p>Additional exercises on clustering and EM, PCA and reinforcement learning, with worked solutions. <span class="later">Coming soon.</span></p>
+  <p>Additional exercises on clustering and EM, PCA and reinforcement learning, with worked solutions.</p>
+  <p><a href="exercises/additional_exercises.pdf">Exercises</a> &nbsp;·&nbsp; <a href="exercises/additional_exercises_solutions.pdf">Exercises with solutions</a></p>
 </main>
 </body>
 </html>
